@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <array>
 #include <string>
 #include "types.h"
@@ -33,7 +33,7 @@ static inline int get_file_number(const std::string& square_str) {
 	return file_char - 'a';
 }
 static inline int get_rank_number(const std::string& square_str) {
-	if (square_str.length() != 2) return NO_SQUARE;
+	if (square_str.length() != 2) return NO_SQUARE; 
 	char rank_char = square_str[1];
 	if (rank_char < '1' || rank_char > '8') return NO_SQUARE;
 	return rank_char - '1';
