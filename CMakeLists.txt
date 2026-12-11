@@ -1,12 +1,15 @@
 ﻿cmake_minimum_required(VERSION 3.10)
 project(Chess-Bot_Engine LANGUAGES CXX)
 
+include(CTest)
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # 1. Hardware Optimization Toggle
 option(USE_NATIVE_ARCH "Optimize for current CPU" ON)
 option(ENABLE_QSEARCH_DIAGNOSTICS "Collect detailed search benchmark diagnostics" OFF)
+option(ENABLE_SPSA_TUNING "Build with the SPSA tuning entry point" OFF)
 
 # 2. Conservative default TT size (in MB).
 # GUIs can still select a larger Hash value for long searches.
@@ -14,19 +17,104 @@ set(DEFAULT_TT_MB 128)
 set(TT_SIZE_MB ${DEFAULT_TT_MB} CACHE STRING "Transposition table size in MB")
 
 # 3. Define the Executable
-add_executable(Chess-Bot_Engine
-    src/benchmark.cpp
-    src/board.cpp
-    src/engine.cpp
-    src/evaluation.cpp
-    src/main.cpp
-    src/MoveGenerator.cpp
-    src/notation_utils.cpp
-    src/zobrist.cpp
-    src/uci.cpp
- "include/pst.h"  "include/Squares.h" "include/evaluation.h" "src/evaluation.cpp" "src/weights.cpp")
+set(ENGINE_SOURCES
+    src/core/fen.cpp
+    src/core/notation_utils.cpp
+    src/core/position.cpp
+    src/core/zobrist.cpp
+    src/evaluation/evaluation.cpp
+    src/evaluation/weights.cpp
+    src/movegen/MoveGenerator.cpp
+    src/search/engine.cpp
+    src/search/move_ordering.cpp
+    src/search/quiescence.cpp
+    src/search/search.cpp
+    src/search/search_diagnostics.cpp
+    src/search/thread_pool.cpp
+    src/search/time_manager.cpp
+    src/search/transposition_table.cpp
+    src/tools/benchmark.cpp
+    src/tools/perft.cpp
+    src/uci/uci.cpp
+)
 
-target_include_directories(Chess-Bot_Engine PUBLIC include)
+if(ENABLE_SPSA_TUNING)
+    list(APPEND ENGINE_SOURCES
+        "src/SPSA Tuning/main.cpp"
+        "src/SPSA Tuning/tuner.cpp"
+        "src/SPSA Tuning/threadpool.cpp"
+        "src/SPSA Tuning/TuneEval.cpp"
+    )
+else()
+    list(APPEND ENGINE_SOURCES src/app/main.cpp)
+endif()
+
+add_executable(Chess-Bot_Engine ${ENGINE_SOURCES} "src/evaluation/eval_context.h" "src/evaluation/pawns.cpp" "src/evaluation/pawn_table.h" "src/evaluation/pawn_table.cpp" "src/evaluation/king_safety.cpp" "src/evaluation/pieces.cpp" "src/evaluation/trace.h" "src/evaluation/eval_internal.h")
+
+target_include_directories(Chess-Bot_Engine PRIVATE
+    include
+    src/app
+    src/core
+    src/evaluation
+    src/movegen
+    src/search
+    src/tools
+    src/uci
+    src/generated
+)
+
+if(BUILD_TESTING)
+    # Keep the historical target name so existing Visual Studio/CMake launch
+    # configurations continue to work. Its main is regression.cpp, so this
+    # executable now runs every regression suite, not only perft.
+    add_executable(Chess-Bot_PerftTests
+        src/tests/regression.cpp
+        src/tests/perft_tests.cpp
+        src/tests/make_undo_test.cpp
+        src/tests/tactical_tests.cpp
+        src/tests/pawn_table_tests.cpp
+        src/core/fen.cpp
+        src/core/notation_utils.cpp
+        src/core/position.cpp
+        src/core/zobrist.cpp
+        src/evaluation/evaluation.cpp
+        src/evaluation/weights.cpp
+        src/movegen/MoveGenerator.cpp
+        src/search/engine.cpp
+        src/search/move_ordering.cpp
+        src/search/quiescence.cpp
+        src/search/search.cpp
+        src/search/search_diagnostics.cpp
+        src/search/thread_pool.cpp
+        src/search/time_manager.cpp
+        src/search/transposition_table.cpp
+        src/tools/perft.cpp
+     "src/evaluation/eval_context.h" "src/evaluation/pawns.cpp" "src/evaluation/pawn_table.h" "src/evaluation/pawn_table.cpp" "src/evaluation/king_safety.cpp" "src/evaluation/pieces.cpp" "src/evaluation/trace.h" "src/evaluation/eval_internal.h")
+
+    target_include_directories(Chess-Bot_PerftTests PRIVATE
+        src/tests
+        src/core
+        src/evaluation
+        src/movegen
+        src/search
+        src/tools
+        src/uci
+        src/generated
+    )
+
+    target_compile_definitions(Chess-Bot_PerftTests PRIVATE
+        ENABLE_QSEARCH_DIAGNOSTICS=$<BOOL:${ENABLE_QSEARCH_DIAGNOSTICS}>
+    )
+
+    add_test(NAME pawn-table COMMAND Chess-Bot_PerftTests pawn-table)
+    set_tests_properties(pawn-table PROPERTIES LABELS "regression;evaluation;pawn-table")
+
+    add_test(NAME regression COMMAND Chess-Bot_PerftTests)
+    set_tests_properties(regression PROPERTIES
+        LABELS "regression;perft;make-undo;tactical;self-play;slow"
+        RUN_SERIAL TRUE
+    )
+endif()
 
 # 4. Pass build options as compile definitions
 target_compile_definitions(Chess-Bot_Engine PRIVATE
