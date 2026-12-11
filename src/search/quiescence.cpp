@@ -1,4 +1,4 @@
-#include "engine.h"
+﻿#include "engine.h"
 
 #include <algorithm>
 
@@ -37,7 +37,7 @@ int Engine::quiescence_search(Position& pos, int alpha, int beta, int search_ply
         return 0;
     }
 #else
-    if (pos.is_fifty_move_rule_draw() || pos.is_repetition_draw(3)) {
+    if (pos.is_fifty_move_rule_draw() || pos.is_repetition_draw(2)) {
         return 0;
     }
 #endif
