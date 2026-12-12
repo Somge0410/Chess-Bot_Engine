@@ -36,10 +36,21 @@ public:
     
     constexpr static int32_t data_load_print_interval = 10000;
 
+    // Scale anchor for the written weights.
+    // All weights are multiplied by one factor so that the average size of the
+    // eval, measured over the tuning positions, matches the weights the run
+    // started from. A single factor does not change the fit (K absorbs it), and
+    // it keeps the meaning of a centipawn, and with it the SPSA-tuned search
+    // margins, stable from one tune to the next, whatever data or labels are used.
+    constexpr static bool match_reference_scale = true;
+    // Only positions where the starting eval is within this bound are compared,
+    // so that decided positions do not dominate the factor.
+    constexpr static double reference_scale_max_abs_eval = 1000;
+
     static parameters_t get_initial_parameters();
     static EvalResult get_fen_eval_result(const std::string& fen);
     static EvalResult get_external_eval_result(const Position& position);
-    static void print_parameters(parameters_t& parameters);
-    static void write_parameters(const parameters_t& parameters, const std::string& path);
+    static void print_parameters(const parameters_t& parameters, double scale = 1.0);
+    static void write_parameters(const parameters_t& parameters, const std::string& path, double scale = 1.0);
     static void normalize_pst(parameters_t& params);
 };

@@ -134,7 +134,7 @@ namespace {
         case Queen: return "QUEEN";
         case FORWARD_BLOCKED_BACKWARD: return "FORWARD_BLOCKED_BACKWARD";
         case FORWARD_CONTROLLED_BACKWARD: return "FORWARD_CONTROLLED_BACKWARD";
-        case FREE_TO_ADV_BACKWARD: return "FREE_TO_ADV_BACKWARD"
+        case FREE_TO_ADV_BACKWARD: return "FREE_TO_ADV_BACKWARD";
         case PAWN_SHIELD_BONUS: return "PAWN_SHIELD_BONUS";
         case DIRECTLY_ON_OPEN_FILE_NEXT_TO_OPEN_PENALTY: return "DIRECTLY_ON_OPEN_FILE_NEXT_TO_OPEN_PENALTY";
         case DIRECTLY_ON_OPEN_FILE_NOT_NEXT_TO_OPEN_PENALTY: return "DIRECTLY_ON_OPEN_FILE_NOT_NEXT_TO_OPEN_PENALTY";
@@ -204,12 +204,10 @@ namespace {
             static_cast<double>(std::numeric_limits<int16_t>::max())));
     }
 
-    void write_weight_initializer(std::ostream& output, const parameters_t& parameters)
+    void write_weight_initializer(std::ostream& output, const parameters_t& parameters, double scale)
     {
         const int mg = static_cast<int>(PhaseStages::Midgame);
         const int eg = static_cast<int>(PhaseStages::Endgame);
-        const double pawn_mg = get_phase_value(parameters, Pawn, mg);
-        const double scale = pawn_mg != 0.0 ? 100.0 / pawn_mg : 0.0;
 
         output << "#include \"evaluation.h\"\nEvaluationResult EvalWeights[PARAM_COUNT] = {\n";
         for (int index = 0; index < PARAM_COUNT; ++index)
@@ -222,11 +220,11 @@ namespace {
     }
 }
 
-void TuneEval::print_parameters(parameters_t& parameters) {
-    write_weight_initializer(std::cout, parameters);
+void TuneEval::print_parameters(const parameters_t& parameters, double scale) {
+    write_weight_initializer(std::cout, parameters, scale);
 }
 
-void TuneEval::write_parameters(const parameters_t& parameters, const std::string& path)
+void TuneEval::write_parameters(const parameters_t& parameters, const std::string& path, double scale)
 {
     const std::filesystem::path weights_path(path);
     auto temporary_path = weights_path;
@@ -240,7 +238,7 @@ void TuneEval::write_parameters(const parameters_t& parameters, const std::strin
         {
             throw std::runtime_error("Unable to write temporary weights file " + temporary_path.string());
         }
-        write_weight_initializer(output, parameters);
+        write_weight_initializer(output, parameters, scale);
         output.close();
         if (!output)
         {
