@@ -1,10 +1,10 @@
 #include "evaluation.h"
 EvaluationResult EvalWeights[PARAM_COUNT] = {
-    {109, 67}, // PAWN
-    {398, 160}, // KNIGHT
-    {415, 178}, // BISHOP
-    {565, 334}, // ROOK
-    {1223, 602}, // QUEEN
+    {109, 65}, // PAWN
+    {399, 160}, // KNIGHT
+    {416, 179}, // BISHOP
+    {566, 335}, // ROOK
+    {1227, 603}, // QUEEN
     {0, 0}, // PAWN_PST+0
     {0, 0}, // PAWN_PST+1
     {0, 0}, // PAWN_PST+2
@@ -13,54 +13,54 @@ EvaluationResult EvalWeights[PARAM_COUNT] = {
     {0, 0}, // PAWN_PST+5
     {0, 0}, // PAWN_PST+6
     {0, 0}, // PAWN_PST+7
-    {-27, 2}, // PAWN_PST+8
-    {-5, 4}, // PAWN_PST+9
-    {-11, 10}, // PAWN_PST+10
-    {-23, 11}, // PAWN_PST+11
-    {-12, 11}, // PAWN_PST+12
-    {13, 6}, // PAWN_PST+13
-    {34, -4}, // PAWN_PST+14
-    {-20, -10}, // PAWN_PST+15
-    {-32, -5}, // PAWN_PST+16
-    {-25, 2}, // PAWN_PST+17
-    {-11, -2}, // PAWN_PST+18
-    {-21, 5}, // PAWN_PST+19
-    {-13, 3}, // PAWN_PST+20
-    {-14, 2}, // PAWN_PST+21
-    {10, -5}, // PAWN_PST+22
-    {-26, -10}, // PAWN_PST+23
-    {-37, -2}, // PAWN_PST+24
-    {-17, 1}, // PAWN_PST+25
-    {-8, -9}, // PAWN_PST+26
-    {1, -11}, // PAWN_PST+27
-    {-3, -6}, // PAWN_PST+28
-    {-4, -9}, // PAWN_PST+29
-    {-15, -3}, // PAWN_PST+30
-    {-54, -6}, // PAWN_PST+31
-    {-21, 17}, // PAWN_PST+32
-    {-4, 16}, // PAWN_PST+33
-    {-12, 11}, // PAWN_PST+34
-    {-2, 3}, // PAWN_PST+35
-    {9, 0}, // PAWN_PST+36
-    {-9, 6}, // PAWN_PST+37
-    {-5, 11}, // PAWN_PST+38
-    {-39, 9}, // PAWN_PST+39
-    {-40, 28}, // PAWN_PST+40
-    {-37, 24}, // PAWN_PST+41
-    {14, 12}, // PAWN_PST+42
-    {2, 5}, // PAWN_PST+43
-    {26, 4}, // PAWN_PST+44
-    {50, 2}, // PAWN_PST+45
-    {5, 16}, // PAWN_PST+46
-    {-6, 14}, // PAWN_PST+47
-    {63, -11}, // PAWN_PST+48
-    {70, -17}, // PAWN_PST+49
-    {64, -20}, // PAWN_PST+50
-    {63, -28}, // PAWN_PST+51
-    {37, -25}, // PAWN_PST+52
-    {24, -18}, // PAWN_PST+53
-    {44, -7}, // PAWN_PST+54
-    {24, -26}, // PAWN_PST+55
+    {-26, 4}, // PAWN_PST+8
+    {-4, 6}, // PAWN_PST+9
+    {-11, 12}, // PAWN_PST+10
+    {-22, 13}, // PAWN_PST+11
+    {-12, 13}, // PAWN_PST+12
+    {14, 8}, // PAWN_PST+13
+    {34, -3}, // PAWN_PST+14
+    {-20, -8}, // PAWN_PST+15
+    {-32, -3}, // PAWN_PST+16
+    {-25, 4}, // PAWN_PST+17
+    {-11, 0}, // PAWN_PST+18
+    {-21, 7}, // PAWN_PST+19
+    {-13, 5}, // PAWN_PST+20
+    {-14, 4}, // PAWN_PST+21
+    {10, -4}, // PAWN_PST+22
+    {-26, -8}, // PAWN_PST+23
+    {-37, 0}, // PAWN_PST+24
+    {-17, 3}, // PAWN_PST+25
+    {-7, -7}, // PAWN_PST+26
+    {2, -9}, // PAWN_PST+27
+    {-3, -4}, // PAWN_PST+28
+    {-4, -7}, // PAWN_PST+29
+    {-14, -1}, // PAWN_PST+30
+    {-54, -4}, // PAWN_PST+31
+    {-20, 19}, // PAWN_PST+32
+    {-4, 17}, // PAWN_PST+33
+    {-11, 13}, // PAWN_PST+34
+    {-2, 5}, // PAWN_PST+35
+    {9, 2}, // PAWN_PST+36
+    {-9, 7}, // PAWN_PST+37
+    {-5, 13}, // PAWN_PST+38
+    {-39, 11}, // PAWN_PST+39
+    {-40, 30}, // PAWN_PST+40
+    {-37, 26}, // PAWN_PST+41
+    {14, 14}, // PAWN_PST+42
+    {2, 7}, // PAWN_PST+43
+    {27, 6}, // PAWN_PST+44
+    {50, 3}, // PAWN_PST+45
+    {6, 17}, // PAWN_PST+46
+    {-6, 16}, // PAWN_PST+47
+    {63, -19}, // PAWN_PST+48
+    {70, -25}, // PAWN_PST+49
+    {62, -30}, // PAWN_PST+50
+    {62, -38}, // PAWN_PST+51
+    {37, -34}, // PAWN_PST+52
+    {23, -26}, // PAWN_PST+53
+    {42, -18}, // PAWN_PST+54
+    {22, -38}, // PAWN_PST+55
     {0, 0}, // PAWN_PST+56
     {0, 0}, // PAWN_PST+57
     {0, 0}, // PAWN_PST+58
@@ -106,97 +106,97 @@ EvaluationResult EvalWeights[PARAM_COUNT] = {
     {3, 19}, // KNIGHT_PST+34
     {42, 24}, // KNIGHT_PST+35
     {25, 21}, // KNIGHT_PST+36
-    {47, 14}, // KNIGHT_PST+37
+    {48, 14}, // KNIGHT_PST+37
     {13, 14}, // KNIGHT_PST+38
     {20, -4}, // KNIGHT_PST+39
     {-14, -8}, // KNIGHT_PST+40
     {8, -3}, // KNIGHT_PST+41
-    {13, 14}, // KNIGHT_PST+42
+    {14, 14}, // KNIGHT_PST+42
     {48, 10}, // KNIGHT_PST+43
     {69, -3}, // KNIGHT_PST+44
     {80, -4}, // KNIGHT_PST+45
     {31, -5}, // KNIGHT_PST+46
     {-7, 1}, // KNIGHT_PST+47
     {-58, 0}, // KNIGHT_PST+48
-    {-25, 5}, // KNIGHT_PST+49
+    {-26, 5}, // KNIGHT_PST+49
     {47, -9}, // KNIGHT_PST+50
     {14, 6}, // KNIGHT_PST+51
     {59, -13}, // KNIGHT_PST+52
-    {40, -13}, // KNIGHT_PST+53
+    {41, -13}, // KNIGHT_PST+53
     {0, -9}, // KNIGHT_PST+54
     {-5, -17}, // KNIGHT_PST+55
     {-184, 21}, // KNIGHT_PST+56
     {-22, -24}, // KNIGHT_PST+57
     {-52, -1}, // KNIGHT_PST+58
-    {-82, 9}, // KNIGHT_PST+59
-    {13, -12}, // KNIGHT_PST+60
-    {-117, -3}, // KNIGHT_PST+61
+    {-83, 9}, // KNIGHT_PST+59
+    {13, -13}, // KNIGHT_PST+60
+    {-118, -3}, // KNIGHT_PST+61
     {-129, -5}, // KNIGHT_PST+62
-    {-94, -39}, // KNIGHT_PST+63
-    {15, -14}, // BISHOP_PST+0
+    {-94, -40}, // KNIGHT_PST+63
+    {16, -14}, // BISHOP_PST+0
     {2, -3}, // BISHOP_PST+1
     {12, -14}, // BISHOP_PST+2
     {0, 1}, // BISHOP_PST+3
-    {0, -1}, // BISHOP_PST+4
-    {-9, 0}, // BISHOP_PST+5
+    {1, -1}, // BISHOP_PST+4
+    {-8, 0}, // BISHOP_PST+5
     {1, -11}, // BISHOP_PST+6
     {10, -17}, // BISHOP_PST+7
     {7, -4}, // BISHOP_PST+8
-    {26, -26}, // BISHOP_PST+9
+    {16, -33}, // BISHOP_PST+9
     {22, -7}, // BISHOP_PST+10
     {18, 1}, // BISHOP_PST+11
-    {19, 1}, // BISHOP_PST+12
+    {20, 1}, // BISHOP_PST+12
     {37, -7}, // BISHOP_PST+13
-    {34, -20}, // BISHOP_PST+14
+    {24, -27}, // BISHOP_PST+14
     {22, -21}, // BISHOP_PST+15
-    {25, -11}, // BISHOP_PST+16
-    {35, -1}, // BISHOP_PST+17
-    {32, 1}, // BISHOP_PST+18
+    {26, -11}, // BISHOP_PST+16
+    {36, -1}, // BISHOP_PST+17
+    {33, 1}, // BISHOP_PST+18
     {15, 10}, // BISHOP_PST+19
-    {27, 9}, // BISHOP_PST+20
+    {28, 10}, // BISHOP_PST+20
     {41, -1}, // BISHOP_PST+21
     {32, -8}, // BISHOP_PST+22
-    {28, -10}, // BISHOP_PST+23
+    {29, -10}, // BISHOP_PST+23
     {-22, 2}, // BISHOP_PST+24
-    {2, 1}, // BISHOP_PST+25
-    {7, 10}, // BISHOP_PST+26
-    {29, 5}, // BISHOP_PST+27
+    {3, 1}, // BISHOP_PST+25
+    {7, 11}, // BISHOP_PST+26
+    {29, 6}, // BISHOP_PST+27
     {26, 6}, // BISHOP_PST+28
-    {11, 8}, // BISHOP_PST+29
-    {12, -1}, // BISHOP_PST+30
+    {11, 9}, // BISHOP_PST+29
+    {13, -1}, // BISHOP_PST+30
     {-15, -3}, // BISHOP_PST+31
     {-25, 14}, // BISHOP_PST+32
     {-19, 14}, // BISHOP_PST+33
-    {8, 6}, // BISHOP_PST+34
-    {9, 10}, // BISHOP_PST+35
+    {8, 7}, // BISHOP_PST+34
+    {10, 10}, // BISHOP_PST+35
     {14, 11}, // BISHOP_PST+36
     {-5, 6}, // BISHOP_PST+37
-    {9, -4}, // BISHOP_PST+38
-    {-7, 1}, // BISHOP_PST+39
-    {-26, 10}, // BISHOP_PST+40
-    {-11, 6}, // BISHOP_PST+41
+    {9, -3}, // BISHOP_PST+38
+    {-6, 1}, // BISHOP_PST+39
+    {-26, 11}, // BISHOP_PST+40
+    {-10, 7}, // BISHOP_PST+41
     {12, 3}, // BISHOP_PST+42
     {3, 10}, // BISHOP_PST+43
-    {19, 0}, // BISHOP_PST+44
-    {16, 9}, // BISHOP_PST+45
-    {11, 3}, // BISHOP_PST+46
-    {16, -1}, // BISHOP_PST+47
+    {20, 0}, // BISHOP_PST+44
+    {17, 9}, // BISHOP_PST+45
+    {12, 3}, // BISHOP_PST+46
+    {16, 0}, // BISHOP_PST+47
     {-31, 2}, // BISHOP_PST+48
-    {-4, 0}, // BISHOP_PST+49
-    {-26, 8}, // BISHOP_PST+50
-    {-44, 5}, // BISHOP_PST+51
+    {-3, 0}, // BISHOP_PST+49
+    {-25, 8}, // BISHOP_PST+50
+    {-44, 6}, // BISHOP_PST+51
     {-4, 1}, // BISHOP_PST+52
     {20, -5}, // BISHOP_PST+53
-    {-7, 5}, // BISHOP_PST+54
+    {-7, 6}, // BISHOP_PST+54
     {-5, -15}, // BISHOP_PST+55
     {-30, -2}, // BISHOP_PST+56
     {-32, -4}, // BISHOP_PST+57
-    {-22, -5}, // BISHOP_PST+58
-    {-47, 5}, // BISHOP_PST+59
+    {-22, -4}, // BISHOP_PST+58
+    {-47, 6}, // BISHOP_PST+59
     {-89, 8}, // BISHOP_PST+60
     {-56, 9}, // BISHOP_PST+61
-    {-66, 0}, // BISHOP_PST+62
-    {-80, 16}, // BISHOP_PST+63
+    {-66, 1}, // BISHOP_PST+62
+    {-80, 17}, // BISHOP_PST+63
     {-7, -1}, // ROOK_PST+0
     {-8, -2}, // ROOK_PST+1
     {0, 0}, // ROOK_PST+2
@@ -205,7 +205,7 @@ EvaluationResult EvalWeights[PARAM_COUNT] = {
     {17, -9}, // ROOK_PST+5
     {-22, 1}, // ROOK_PST+6
     {8, -26}, // ROOK_PST+7
-    {-33, -3}, // ROOK_PST+8
+    {-34, -3}, // ROOK_PST+8
     {-29, 0}, // ROOK_PST+9
     {-18, 0}, // ROOK_PST+10
     {-6, -3}, // ROOK_PST+11
@@ -233,7 +233,7 @@ EvaluationResult EvalWeights[PARAM_COUNT] = {
     {-26, 6}, // ROOK_PST+33
     {-9, 4}, // ROOK_PST+34
     {-6, 3}, // ROOK_PST+35
-    {-18, 3}, // ROOK_PST+36
+    {-18, 4}, // ROOK_PST+36
     {5, 3}, // ROOK_PST+37
     {20, -6}, // ROOK_PST+38
     {5, -4}, // ROOK_PST+39
@@ -246,7 +246,7 @@ EvaluationResult EvalWeights[PARAM_COUNT] = {
     {50, -7}, // ROOK_PST+46
     {28, -9}, // ROOK_PST+47
     {-29, 16}, // ROOK_PST+48
-    {-35, 25}, // ROOK_PST+49
+    {-35, 26}, // ROOK_PST+49
     {-9, 16}, // ROOK_PST+50
     {29, 4}, // ROOK_PST+51
     {-5, 10}, // ROOK_PST+52
@@ -257,23 +257,23 @@ EvaluationResult EvalWeights[PARAM_COUNT] = {
     {23, 3}, // ROOK_PST+57
     {5, 11}, // ROOK_PST+58
     {38, 0}, // ROOK_PST+59
-    {52, -4}, // ROOK_PST+60
-    {74, -10}, // ROOK_PST+61
+    {53, -4}, // ROOK_PST+60
+    {75, -10}, // ROOK_PST+61
     {38, -4}, // ROOK_PST+62
     {35, -3}, // ROOK_PST+63
     {15, -35}, // QUEEN_PST+0
-    {7, -36}, // QUEEN_PST+1
+    {7, -37}, // QUEEN_PST+1
     {17, -44}, // QUEEN_PST+2
-    {31, -69}, // QUEEN_PST+3
-    {14, -26}, // QUEEN_PST+4
-    {-4, -29}, // QUEEN_PST+5
+    {32, -69}, // QUEEN_PST+3
+    {14, -27}, // QUEEN_PST+4
+    {-4, -30}, // QUEEN_PST+5
     {-4, -43}, // QUEEN_PST+6
-    {9, -48}, // QUEEN_PST+7
+    {10, -48}, // QUEEN_PST+7
     {-4, -20}, // QUEEN_PST+8
     {16, -29}, // QUEEN_PST+9
     {22, -36}, // QUEEN_PST+10
     {24, -27}, // QUEEN_PST+11
-    {32, -45}, // QUEEN_PST+12
+    {33, -45}, // QUEEN_PST+12
     {44, -56}, // QUEEN_PST+13
     {47, -66}, // QUEEN_PST+14
     {29, -41}, // QUEEN_PST+15
@@ -282,10 +282,10 @@ EvaluationResult EvalWeights[PARAM_COUNT] = {
     {9, -6}, // QUEEN_PST+18
     {13, -12}, // QUEEN_PST+19
     {18, -11}, // QUEEN_PST+20
-    {33, -11}, // QUEEN_PST+21
+    {34, -11}, // QUEEN_PST+21
     {27, 2}, // QUEEN_PST+22
     {11, -16}, // QUEEN_PST+23
-    {-15, -6}, // QUEEN_PST+24
+    {-16, -6}, // QUEEN_PST+24
     {-16, 3}, // QUEEN_PST+25
     {-7, -5}, // QUEEN_PST+26
     {-18, 27}, // QUEEN_PST+27
@@ -307,88 +307,88 @@ EvaluationResult EvalWeights[PARAM_COUNT] = {
     {-15, 27}, // QUEEN_PST+43
     {-14, 58}, // QUEEN_PST+44
     {34, 18}, // QUEEN_PST+45
-    {66, -21}, // QUEEN_PST+46
+    {67, -21}, // QUEEN_PST+46
     {51, -17}, // QUEEN_PST+47
     {-45, 12}, // QUEEN_PST+48
     {-52, 20}, // QUEEN_PST+49
     {-73, 58}, // QUEEN_PST+50
-    {-77, 76}, // QUEEN_PST+51
+    {-78, 76}, // QUEEN_PST+51
     {-74, 80}, // QUEEN_PST+52
     {20, 53}, // QUEEN_PST+53
     {12, 40}, // QUEEN_PST+54
-    {89, -56}, // QUEEN_PST+55
+    {90, -56}, // QUEEN_PST+55
     {-50, 17}, // QUEEN_PST+56
     {-21, 15}, // QUEEN_PST+57
     {21, 5}, // QUEEN_PST+58
     {25, 16}, // QUEEN_PST+59
     {26, 13}, // QUEEN_PST+60
-    {19, 22}, // QUEEN_PST+61
-    {-40, 24}, // QUEEN_PST+62
+    {19, 23}, // QUEEN_PST+61
+    {-40, 25}, // QUEEN_PST+62
     {-14, 26}, // QUEEN_PST+63
-    {-77, -16}, // KING_PST+0
-    {2, -20}, // KING_PST+1
-    {6, -14}, // KING_PST+2
-    {-31, -9}, // KING_PST+3
-    {12, -29}, // KING_PST+4
-    {-29, -16}, // KING_PST+5
-    {16, -30}, // KING_PST+6
-    {5, -48}, // KING_PST+7
-    {2, -26}, // KING_PST+8
-    {-23, -3}, // KING_PST+9
-    {-21, 3}, // KING_PST+10
-    {-46, 11}, // KING_PST+11
-    {-37, 9}, // KING_PST+12
-    {-27, 3}, // KING_PST+13
-    {7, -6}, // KING_PST+14
-    {2, -17}, // KING_PST+15
-    {-19, -20}, // KING_PST+16
-    {0, -5}, // KING_PST+17
-    {-53, 13}, // KING_PST+18
-    {-51, 17}, // KING_PST+19
-    {-57, 16}, // KING_PST+20
-    {-36, 9}, // KING_PST+21
-    {-18, 3}, // KING_PST+22
-    {-38, -5}, // KING_PST+23
-    {-31, -19}, // KING_PST+24
-    {8, -3}, // KING_PST+25
-    {-16, 11}, // KING_PST+26
-    {-42, 19}, // KING_PST+27
-    {-48, 19}, // KING_PST+28
-    {-72, 19}, // KING_PST+29
-    {-51, 12}, // KING_PST+30
-    {-96, 7}, // KING_PST+31
-    {-37, -19}, // KING_PST+32
-    {-7, 1}, // KING_PST+33
-    {24, 9}, // KING_PST+34
-    {-12, 19}, // KING_PST+35
-    {-22, 19}, // KING_PST+36
-    {-13, 21}, // KING_PST+37
-    {-9, 16}, // KING_PST+38
-    {-55, 6}, // KING_PST+39
-    {27, -18}, // KING_PST+40
-    {90, 1}, // KING_PST+41
-    {38, 12}, // KING_PST+42
-    {43, 14}, // KING_PST+43
-    {1, 22}, // KING_PST+44
-    {61, 19}, // KING_PST+45
-    {58, 20}, // KING_PST+46
-    {-26, 15}, // KING_PST+47
-    {34, -12}, // KING_PST+48
-    {88, 2}, // KING_PST+49
-    {50, 10}, // KING_PST+50
-    {52, 12}, // KING_PST+51
-    {55, 12}, // KING_PST+52
-    {79, 17}, // KING_PST+53
-    {-17, 27}, // KING_PST+54
-    {-17, 12}, // KING_PST+55
-    {36, -29}, // KING_PST+56
-    {67, -8}, // KING_PST+57
-    {63, -6}, // KING_PST+58
-    {40, 3}, // KING_PST+59
-    {77, -2}, // KING_PST+60
-    {85, 1}, // KING_PST+61
-    {50, 0}, // KING_PST+62
-    {56, -15}, // KING_PST+63
+    {-78, -19}, // KING_PST+0
+    {1, -22}, // KING_PST+1
+    {5, -16}, // KING_PST+2
+    {-33, -11}, // KING_PST+3
+    {11, -31}, // KING_PST+4
+    {-30, -18}, // KING_PST+5
+    {14, -32}, // KING_PST+6
+    {4, -50}, // KING_PST+7
+    {1, -28}, // KING_PST+8
+    {-25, -5}, // KING_PST+9
+    {-22, 0}, // KING_PST+10
+    {-48, 9}, // KING_PST+11
+    {-39, 7}, // KING_PST+12
+    {-29, 1}, // KING_PST+13
+    {5, -8}, // KING_PST+14
+    {1, -19}, // KING_PST+15
+    {-21, -22}, // KING_PST+16
+    {-1, -7}, // KING_PST+17
+    {-54, 11}, // KING_PST+18
+    {-53, 14}, // KING_PST+19
+    {-59, 14}, // KING_PST+20
+    {-37, 7}, // KING_PST+21
+    {-19, 1}, // KING_PST+22
+    {-40, -7}, // KING_PST+23
+    {-32, -21}, // KING_PST+24
+    {6, -5}, // KING_PST+25
+    {-17, 9}, // KING_PST+26
+    {-43, 16}, // KING_PST+27
+    {-50, 17}, // KING_PST+28
+    {-73, 17}, // KING_PST+29
+    {-53, 10}, // KING_PST+30
+    {-97, 5}, // KING_PST+31
+    {-38, -21}, // KING_PST+32
+    {-8, -1}, // KING_PST+33
+    {23, 7}, // KING_PST+34
+    {-13, 17}, // KING_PST+35
+    {-24, 16}, // KING_PST+36
+    {-15, 18}, // KING_PST+37
+    {-10, 13}, // KING_PST+38
+    {-56, 4}, // KING_PST+39
+    {26, -20}, // KING_PST+40
+    {89, -2}, // KING_PST+41
+    {36, 10}, // KING_PST+42
+    {42, 11}, // KING_PST+43
+    {0, 20}, // KING_PST+44
+    {60, 17}, // KING_PST+45
+    {57, 18}, // KING_PST+46
+    {-27, 13}, // KING_PST+47
+    {33, -15}, // KING_PST+48
+    {87, 0}, // KING_PST+49
+    {48, 8}, // KING_PST+50
+    {51, 10}, // KING_PST+51
+    {54, 9}, // KING_PST+52
+    {78, 15}, // KING_PST+53
+    {-19, 25}, // KING_PST+54
+    {-18, 9}, // KING_PST+55
+    {35, -31}, // KING_PST+56
+    {66, -10}, // KING_PST+57
+    {61, -9}, // KING_PST+58
+    {39, 1}, // KING_PST+59
+    {75, -4}, // KING_PST+60
+    {83, -1}, // KING_PST+61
+    {49, -2}, // KING_PST+62
+    {55, -17}, // KING_PST+63
     {-33, 4}, // PASSED_PAWNS+0
     {-24, -9}, // PASSED_PAWNS+1
     {-24, -6}, // PASSED_PAWNS+2
@@ -397,14 +397,14 @@ EvaluationResult EvalWeights[PARAM_COUNT] = {
     {-15, -5}, // PASSED_PAWNS+5
     {-10, -5}, // PASSED_PAWNS+6
     {-2, 4}, // PASSED_PAWNS+7
-    {115, -6}, // PASSED_PAWNS+8
+    {116, -6}, // PASSED_PAWNS+8
     {2, 9}, // PASSED_PAWNS+9
     {26, -1}, // PASSED_PAWNS+10
     {33, -3}, // PASSED_PAWNS+11
-    {129, 34}, // PASSED_PAWNS+12
-    {144, 21}, // PASSED_PAWNS+13
-    {68, 23}, // PASSED_PAWNS+14
-    {109, 23}, // PASSED_PAWNS+15
+    {134, 43}, // PASSED_PAWNS+12
+    {146, 33}, // PASSED_PAWNS+13
+    {70, 33}, // PASSED_PAWNS+14
+    {112, 37}, // PASSED_PAWNS+15
     {2, 1}, // PROTECTED_PASSED_PAWNS+0
     {-1, 6}, // PROTECTED_PASSED_PAWNS+1
     {-11, 10}, // PROTECTED_PASSED_PAWNS+2
@@ -413,13 +413,13 @@ EvaluationResult EvalWeights[PARAM_COUNT] = {
     {27, 10}, // PROTECTED_PASSED_PAWNS+5
     {8, 9}, // PROTECTED_PASSED_PAWNS+6
     {0, 10}, // PROTECTED_PASSED_PAWNS+7
-    {3, 9}, // PROTECTED_PASSED_PAWNS+8
-    {20, 14}, // PROTECTED_PASSED_PAWNS+9
+    {3, 10}, // PROTECTED_PASSED_PAWNS+8
+    {21, 14}, // PROTECTED_PASSED_PAWNS+9
     {6, 16}, // PROTECTED_PASSED_PAWNS+10
     {2, 6}, // PROTECTED_PASSED_PAWNS+11
     {-16, 8}, // PROTECTED_PASSED_PAWNS+12
     {-28, 34}, // PROTECTED_PASSED_PAWNS+13
-    {-49, 29}, // PROTECTED_PASSED_PAWNS+14
+    {-50, 29}, // PROTECTED_PASSED_PAWNS+14
     {8, -3}, // PROTECTED_PASSED_PAWNS+15
     {-7, 3}, // BLOCKED_FREE_PAWN+0
     {6, -14}, // BLOCKED_FREE_PAWN+1
@@ -433,26 +433,26 @@ EvaluationResult EvalWeights[PARAM_COUNT] = {
     {-22, 3}, // BLOCKED_FREE_PAWN+9
     {-12, -5}, // BLOCKED_FREE_PAWN+10
     {-75, 22}, // BLOCKED_FREE_PAWN+11
-    {-97, 84}, // BLOCKED_FREE_PAWN+12
+    {-101, 85}, // BLOCKED_FREE_PAWN+12
     {-26, 24}, // BLOCKED_FREE_PAWN+13
     {-29, -1}, // BLOCKED_FREE_PAWN+14
-    {-78, 25}, // BLOCKED_FREE_PAWN+15
-    {32, 18}, // CANT_REACHED_BY_ENEMY_KING+0
-    {93, 19}, // CANT_REACHED_BY_ENEMY_KING+1
+    {-79, 25}, // BLOCKED_FREE_PAWN+15
+    {33, 18}, // CANT_REACHED_BY_ENEMY_KING+0
+    {91, 19}, // CANT_REACHED_BY_ENEMY_KING+1
     {101, 12}, // CANT_REACHED_BY_ENEMY_KING+2
     {-25, 23}, // CANT_REACHED_BY_ENEMY_KING+3
-    {7, 42}, // CANT_REACHED_BY_ENEMY_KING+4
+    {8, 42}, // CANT_REACHED_BY_ENEMY_KING+4
     {25, 58}, // CANT_REACHED_BY_ENEMY_KING+5
     {-72, 74}, // CANT_REACHED_BY_ENEMY_KING+6
-    {-121, 80}, // CANT_REACHED_BY_ENEMY_KING+7
-    {-119, 129}, // CANT_REACHED_BY_ENEMY_KING+8
+    {-121, 81}, // CANT_REACHED_BY_ENEMY_KING+7
+    {-120, 130}, // CANT_REACHED_BY_ENEMY_KING+8
     {-24, 118}, // CANT_REACHED_BY_ENEMY_KING+9
-    {-101, 140}, // CANT_REACHED_BY_ENEMY_KING+10
-    {-173, 161}, // CANT_REACHED_BY_ENEMY_KING+11
-    {-127, 160}, // CANT_REACHED_BY_ENEMY_KING+12
+    {-101, 141}, // CANT_REACHED_BY_ENEMY_KING+10
+    {-174, 161}, // CANT_REACHED_BY_ENEMY_KING+11
+    {-131, 161}, // CANT_REACHED_BY_ENEMY_KING+12
     {-120, 149}, // CANT_REACHED_BY_ENEMY_KING+13
     {-61, 163}, // CANT_REACHED_BY_ENEMY_KING+14
-    {-55, 174}, // CANT_REACHED_BY_ENEMY_KING+15
+    {-55, 175}, // CANT_REACHED_BY_ENEMY_KING+15
     {3, 6}, // OWN_KING_IS_CLOSE+0
     {-8, 10}, // OWN_KING_IS_CLOSE+1
     {22, 0}, // OWN_KING_IS_CLOSE+2
@@ -461,13 +461,13 @@ EvaluationResult EvalWeights[PARAM_COUNT] = {
     {-6, 28}, // OWN_KING_IS_CLOSE+5
     {1, 19}, // OWN_KING_IS_CLOSE+6
     {6, 16}, // OWN_KING_IS_CLOSE+7
-    {28, 43}, // OWN_KING_IS_CLOSE+8
-    {84, 36}, // OWN_KING_IS_CLOSE+9
+    {28, 44}, // OWN_KING_IS_CLOSE+8
+    {85, 36}, // OWN_KING_IS_CLOSE+9
     {60, 36}, // OWN_KING_IS_CLOSE+10
     {99, 14}, // OWN_KING_IS_CLOSE+11
     {40, 36}, // OWN_KING_IS_CLOSE+12
-    {165, 58}, // OWN_KING_IS_CLOSE+13
-    {109, 50}, // OWN_KING_IS_CLOSE+14
+    {166, 58}, // OWN_KING_IS_CLOSE+13
+    {109, 51}, // OWN_KING_IS_CLOSE+14
     {-105, 55}, // OWN_KING_IS_CLOSE+15
     {14, -12}, // OWN_KING_IS_FAR+0
     {-7, -1}, // OWN_KING_IS_FAR+1
@@ -475,17 +475,17 @@ EvaluationResult EvalWeights[PARAM_COUNT] = {
     {11, -6}, // OWN_KING_IS_FAR+3
     {17, -14}, // OWN_KING_IS_FAR+4
     {-2, -10}, // OWN_KING_IS_FAR+5
-    {36, 2}, // OWN_KING_IS_FAR+6
+    {37, 2}, // OWN_KING_IS_FAR+6
     {-23, 4}, // OWN_KING_IS_FAR+7
     {30, -10}, // OWN_KING_IS_FAR+8
     {1, -4}, // OWN_KING_IS_FAR+9
     {-39, 3}, // OWN_KING_IS_FAR+10
     {-49, 15}, // OWN_KING_IS_FAR+11
     {-58, -5}, // OWN_KING_IS_FAR+12
-    {-133, 25}, // OWN_KING_IS_FAR+13
+    {-134, 25}, // OWN_KING_IS_FAR+13
     {9, 6}, // OWN_KING_IS_FAR+14
-    {-83, 7}, // OWN_KING_IS_FAR+15
-    {20, -9}, // ROOK_BEHIND_FREE_PAWN+0
+    {-84, 7}, // OWN_KING_IS_FAR+15
+    {21, -9}, // ROOK_BEHIND_FREE_PAWN+0
     {-8, 4}, // ROOK_BEHIND_FREE_PAWN+1
     {-2, -5}, // ROOK_BEHIND_FREE_PAWN+2
     {17, -5}, // ROOK_BEHIND_FREE_PAWN+3
@@ -495,46 +495,46 @@ EvaluationResult EvalWeights[PARAM_COUNT] = {
     {-2, 21}, // ROOK_BEHIND_FREE_PAWN+7
     {41, 33}, // ROOK_BEHIND_FREE_PAWN+8
     {64, 6}, // ROOK_BEHIND_FREE_PAWN+9
-    {80, 0}, // ROOK_BEHIND_FREE_PAWN+10
+    {81, 0}, // ROOK_BEHIND_FREE_PAWN+10
     {100, -24}, // ROOK_BEHIND_FREE_PAWN+11
     {29, 21}, // ROOK_BEHIND_FREE_PAWN+12
-    {26, 26}, // ROOK_BEHIND_FREE_PAWN+13
+    {26, 27}, // ROOK_BEHIND_FREE_PAWN+13
     {-19, 35}, // ROOK_BEHIND_FREE_PAWN+14
     {-3, 61}, // ROOK_BEHIND_FREE_PAWN+15
     {-20, 5}, // OP_ROOK_BEHIND_FREE_PAWN+0
     {58, 12}, // OP_ROOK_BEHIND_FREE_PAWN+1
     {16, -2}, // OP_ROOK_BEHIND_FREE_PAWN+2
-    {92, -14}, // OP_ROOK_BEHIND_FREE_PAWN+3
+    {93, -14}, // OP_ROOK_BEHIND_FREE_PAWN+3
     {-30, -24}, // OP_ROOK_BEHIND_FREE_PAWN+4
     {-18, -5}, // OP_ROOK_BEHIND_FREE_PAWN+5
-    {85, -22}, // OP_ROOK_BEHIND_FREE_PAWN+6
+    {86, -22}, // OP_ROOK_BEHIND_FREE_PAWN+6
     {50, -31}, // OP_ROOK_BEHIND_FREE_PAWN+7
     {-41, -57}, // OP_ROOK_BEHIND_FREE_PAWN+8
     {-73, -20}, // OP_ROOK_BEHIND_FREE_PAWN+9
-    {-115, -21}, // OP_ROOK_BEHIND_FREE_PAWN+10
-    {111, -76}, // OP_ROOK_BEHIND_FREE_PAWN+11
+    {-116, -21}, // OP_ROOK_BEHIND_FREE_PAWN+10
+    {114, -76}, // OP_ROOK_BEHIND_FREE_PAWN+11
     {6, -81}, // OP_ROOK_BEHIND_FREE_PAWN+12
     {-17, -66}, // OP_ROOK_BEHIND_FREE_PAWN+13
-    {-38, -54}, // OP_ROOK_BEHIND_FREE_PAWN+14
+    {-38, -55}, // OP_ROOK_BEHIND_FREE_PAWN+14
     {-92, -51}, // OP_ROOK_BEHIND_FREE_PAWN+15
     {-8, -4}, // ISOLANI+0
-    {-25, -11}, // ISOLANI+1
+    {-25, -12}, // ISOLANI+1
     {-14, -15}, // ISOLANI+2
     {-34, -8}, // ISOLANI+3
     {-6, -6}, // ISOLANI+4
-    {-35, -12}, // ISOLANI+5
-    {-42, -6}, // ISOLANI+6
+    {-36, -12}, // ISOLANI+5
+    {-43, -6}, // ISOLANI+6
     {-37, -10}, // ISOLANI+7
-    {19, -24}, // ISOLANI+8
+    {20, -24}, // ISOLANI+8
     {-25, -25}, // ISOLANI+9
     {-29, -21}, // ISOLANI+10
     {-20, -16}, // ISOLANI+11
     {57, -1}, // ISOLANI+12
-    {131, -56}, // ISOLANI+13
+    {132, -56}, // ISOLANI+13
     {-50, 33}, // ISOLANI+14
-    {-28, 31}, // ISOLANI+15
+    {-29, 31}, // ISOLANI+15
     {-15, 0}, // BLOCKED_ISOLANI+0
-    {-26, -7}, // BLOCKED_ISOLANI+1
+    {-27, -7}, // BLOCKED_ISOLANI+1
     {-18, -14}, // BLOCKED_ISOLANI+2
     {-18, -9}, // BLOCKED_ISOLANI+3
     {-16, 1}, // BLOCKED_ISOLANI+4
@@ -542,7 +542,7 @@ EvaluationResult EvalWeights[PARAM_COUNT] = {
     {-30, -7}, // BLOCKED_ISOLANI+6
     {-30, -7}, // BLOCKED_ISOLANI+7
     {-7, -15}, // BLOCKED_ISOLANI+8
-    {-34, -24}, // BLOCKED_ISOLANI+9
+    {-35, -24}, // BLOCKED_ISOLANI+9
     {-29, -24}, // BLOCKED_ISOLANI+10
     {-38, -15}, // BLOCKED_ISOLANI+11
     {24, -23}, // BLOCKED_ISOLANI+12
@@ -573,21 +573,21 @@ EvaluationResult EvalWeights[PARAM_COUNT] = {
     {-4, -19}, // DOUBLE_PAWN_FILE+2
     {9, -22}, // DOUBLE_PAWN_FILE+3
     {2, -18}, // DOUBLE_PAWN_FILE+4
-    {10, -16}, // DOUBLE_PAWN_FILE+5
+    {10, -17}, // DOUBLE_PAWN_FILE+5
     {-3, -17}, // DOUBLE_PAWN_FILE+6
     {8, -25}, // DOUBLE_PAWN_FILE+7
     {12, -10}, // PAWN_SHIELD_BONUS
     {-51, -5}, // DIRECTLY_ON_OPEN_FILE_NEXT_TO_OPEN_PENALTY
-    {-56, -1}, // DIRECTLY_ON_OPEN_FILE_NOT_NEXT_TO_OPEN_PENALTY
+    {-57, -1}, // DIRECTLY_ON_OPEN_FILE_NOT_NEXT_TO_OPEN_PENALTY
     {-26, -4}, // NEXT_TO_OPEN_FILE_PENALTY
     {-19, 16}, // DIRECTLY_ON_SEMI_OPEN_FILE_NEXT_TO_OPEN_PENALTY
     {-28, 7}, // DIRECTLY_ON_SEMI_OPEN_FILE_NOT_NEXT_TO_OPEN_PENALTY
-    {-19, 10}, // NEXT_TO_SEMI_OPEN_FILE_PENALTY
+    {-20, 10}, // NEXT_TO_SEMI_OPEN_FILE_PENALTY
     {-34, -33}, // NEXT_TO_OPEN_DIAGONAL_PENALTY+0
     {-1, -6}, // NEXT_TO_OPEN_DIAGONAL_PENALTY+1
     {9, 9}, // NEXT_TO_OPEN_DIAGONAL_PENALTY+2
     {-2, 55}, // NEXT_TO_OPEN_DIAGONAL_PENALTY+3
-    {37, -102}, // NEXT_TO_OPEN_DIAGONAL_PENALTY+4
+    {38, -107}, // NEXT_TO_OPEN_DIAGONAL_PENALTY+4
     {0, 0}, // NEXT_TO_OPEN_DIAGONAL_PENALTY+5
     {0, 0}, // NEXT_TO_OPEN_DIAGONAL_PENALTY+6
     {4, 2}, // MOBILITY+0
@@ -597,13 +597,13 @@ EvaluationResult EvalWeights[PARAM_COUNT] = {
     {42, -4}, // ROOK_ON_OPEN_FILE
     {23, 2}, // ROOK_ON_SEMI_OPEN_FILE
     {0, 6}, // CONNECTED_ROOKS
-    {45, 29}, // BISHOP_PAIR
+    {46, 29}, // BISHOP_PAIR
     {-9, -8}, // BAD_BISHOP_BLOCKED
     {-3, -1}, // BAD_BISHOP_UNBLOCKED
-    {-135, -9}, // TRAPPED_BISHOP
+    {-136, -9}, // TRAPPED_BISHOP
     {-88, -61}, // TRAPPED_KNIGHT
-    {24, 1}, // FIANCHETTO_BISHOP
-    {8, 11}, // BROKEN_FIANCHETTO
+    {34, 7}, // FIANCHETTO_BISHOP
+    {18, 18}, // BROKEN_FIANCHETTO
     {50, -3}, // BISHOP_OUTPOST_NO_OPPOSITE_BISHOP
     {45, -3}, // BISHOP_OUTPOST_WITH_OPPOSITE_BISHOP
     {38, 4}, // KNIGHT_OUTPOST_NO_OPPOSITE_BISHOP
