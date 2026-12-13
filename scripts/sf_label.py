@@ -213,6 +213,7 @@ def main():
         return f"{fen};{result};{cp};{w};{d};{l}"
 
     start = time.time()
+    block_start = start
     labeled_this_run = 0
     index = 0
     chunk = []
@@ -223,13 +224,16 @@ def main():
 
         def flush_chunk():
             nonlocal labeled_this_run
+            size = len(chunk)
             for line in pool.map(label, chunk):
                 out.write(line + "\n")
             out.flush()
-            labeled_this_run += len(chunk)
+            labeled_this_run += size
             chunk.clear()
-            elapsed = time.time() - start
-            rate = labeled_this_run / elapsed if elapsed > 0 else 0.0
+            # Speed of this block only, so that a pause (sleep, closed lid)
+            # affects one progress line instead of the rest of the run.
+            elapsed = time.time() - block_start
+            rate = size / elapsed if elapsed > 0 else 0.0
             remaining = total - done - labeled_this_run
             eta = remaining / rate if rate > 0 else 0.0
             print(f"{done + labeled_this_run}/{total} "
@@ -245,6 +249,8 @@ def main():
                 break
             if index <= done:
                 continue
+            if not chunk:
+                block_start = time.time()
             chunk.append(item)
             if len(chunk) >= CHUNK:
                 flush_chunk()
