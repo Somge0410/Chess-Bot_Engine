@@ -12,7 +12,7 @@ int evaluate(const Position& pos, Trace* trace, uint8_t terms_mask, PawnTable* p
 
 	eval_material<isTracing>(score, pos, trace);
 	eval_positional<isTracing>(score, pos, trace);
-	eval_pawns<isTracing>(score, ctx, pawn_table, trace);
+	eval_pawns<isTracing>(score, ctx, pawn_table, trace); 
 	if (terms_mask != EvalAll) return tapered(score, pos.get_game_phase());
 	eval_king_safety<isTracing>(score, ctx, trace);
 
