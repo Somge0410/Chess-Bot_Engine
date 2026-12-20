@@ -28,6 +28,7 @@ struct SearchResult {
     Move best_move;
     bool is_tempered=false;
 };
+constexpr int EVAL_NONE = -MATE_SCORE;
 struct ThreadLocalData {
     static constexpr uint32_t TIME_CHECK_INTERVAL = 1024;
     static constexpr int QSEARCH_PLY_CAPACITY = 25;
@@ -95,6 +96,7 @@ struct ThreadLocalData {
     Move counter_moves[2][7][64] = {};
     uint64_t nodes{ 0 };
     uint64_t qnodes{ 0 };
+    int static_evales[MAX_PLY];
 #if ENABLE_QSEARCH_DIAGNOSTICS
     uint64_t qply_sum{ 0 };
     uint64_t quiet_checks_searched{ 0 };

@@ -11,6 +11,7 @@ inline int PAWN_TABLE_SIZE_LOG2 = 12;
 
 // For Pruning and search 
 inline int FUTILITY_MARGIN_D1 = 231;
+inline int FUTILITY_IMPROVING_BONUS = 0;
 inline int FUTILITY_MARGIN_D2 = 481;
 inline int MAX_QUIET_PLY = 7;
 

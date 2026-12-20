@@ -70,7 +70,7 @@ int Engine::quiescence_search(Position& pos, int alpha, int beta, int search_ply
 #if ENABLE_QSEARCH_DIAGNOSTICS
         increment_diagnostic(tls, SearchDiagCounter::QSoftCapStaticReturns);
 #endif
-        const int score = evaluate(pos, nullptr, EvalAll, &tls->get_pawn_table());
+        const int score = evaluate(pos, nullptr, &tls->get_pawn_table());
         return pos.is_white_to_move() ? score : -score;
 	}
     if (qply >=max_qply_index) {
@@ -83,7 +83,7 @@ int Engine::quiescence_search(Position& pos, int alpha, int beta, int search_ply
 #if ENABLE_QSEARCH_DIAGNOSTICS
             increment_diagnostic(tls, SearchDiagCounter::QHardCapStaticReturns);
 #endif
-            const int score = evaluate(pos, nullptr, EvalAll, &tls->get_pawn_table());
+            const int score = evaluate(pos, nullptr, &tls->get_pawn_table());
             return pos.is_white_to_move() ? score : -score;
         }
         else {
@@ -105,7 +105,7 @@ int Engine::quiescence_search(Position& pos, int alpha, int beta, int search_ply
         }
     }
     else {
-        int stand_pat = evaluate(pos, nullptr, EvalAll, &tls->get_pawn_table());
+        int stand_pat = evaluate(pos, nullptr, &tls->get_pawn_table());
         if (!pos.is_white_to_move()) stand_pat = -stand_pat;
         if (stand_pat >= beta) {
 #if ENABLE_QSEARCH_DIAGNOSTICS

@@ -145,7 +145,7 @@ SearchResult Engine::negamax(Position& pos, int depth, int alpha, int beta, int 
 #endif
     }
     
-    if (depth==0)
+    if (depth<=0)
     {
         int q_score=quiescence_search(pos, alpha, beta, ply, 0, tls, checkers);
         
@@ -155,54 +155,70 @@ SearchResult Engine::negamax(Position& pos, int depth, int alpha, int beta, int 
     if (checkers == CHECKERS_UNKNOWN) {
         checkers = pos.get_checkers();
     }
-    bool king_is_in_check = checkers != 0;
-	int static_eval = -MATE_SCORE;
-    //REVERSE FUTILITY PRUNING
-    // 
-
-    bool is_pv_node = (beta - alpha) > 1;
+    
+    const bool king_is_in_check = checkers != 0;
+    const bool is_pv_node = (beta - alpha) > 1;
 #if ENABLE_QSEARCH_DIAGNOSTICS
     increment_diagnostic(tls, is_pv_node ? SearchDiagCounter::PvNodes : SearchDiagCounter::NonPvNodes);
     if (king_is_in_check) increment_diagnostic(tls, SearchDiagCounter::InCheckNodes);
 #endif
-    const bool nmp_candidate = null_move_allowed && !is_pv_node && depth >= NMP_MIN_DEPTH && !king_is_in_check &&
-        std::abs(beta) < MATE_THRESHOLD && pos.has_enough_material_for_nmp();
-#if ENABLE_QSEARCH_DIAGNOSTICS
-    if (nmp_candidate) increment_diagnostic(tls, SearchDiagCounter::NmpCandidates);
-#endif
-    if (!king_is_in_check && ((depth <= REVERSE_FUTILITY_MAX_DEPTH && !is_pv_node) || nmp_candidate)) {
-        static_eval = evaluate(pos, nullptr,
-            EVAL_MATERIAL | EVAL_POSITIONAL | EVAL_PAWN_STRUCTURE, &tls->get_pawn_table());
+
+	int static_eval = EVAL_NONE;
+    bool improving = false;
+    if (!king_is_in_check) {
+
+        static_eval = evaluate(pos, nullptr, &tls->get_pawn_table());
         if (!pos.is_white_to_move()) static_eval = -static_eval;
+
+        if (ply >= 2 && tls->static_evales[ply - 2] != EVAL_NONE) improving = static_eval > tls->static_evales[ply - 2];
+        tls->static_evales[ply] = static_eval;
+
     }
-    if (!king_is_in_check && depth <= REVERSE_FUTILITY_MAX_DEPTH && std::abs(beta) < MATE_THRESHOLD && !is_pv_node) {
-#if ENABLE_QSEARCH_DIAGNOSTICS
-        increment_diagnostic(tls, SearchDiagCounter::RfpAttempts);
-#endif
-        int rfp_margin = REVERSE_FUTILITY_MARGIN * depth; // This margin can be tuned
-        if (static_eval - rfp_margin >= beta) {
-#if ENABLE_QSEARCH_DIAGNOSTICS
-            increment_diagnostic(tls, SearchDiagCounter::RfpCutoffs);
-#endif
-            return { static_eval,Move() };
-        }
+    else {
+        if (ply >= 2) tls->static_evales[ply] = tls->static_evales[ply - 2];
+        else tls->static_evales[ply] = EVAL_NONE;
     }
-   
     
-    // NULL Move Pruning Here
-    int nmp_score;
-    if(nmp_candidate && static_eval >= beta
+    if (!king_is_in_check && !is_pv_node) {
+
+        //REVERSE FUTILITY PRUNING
+        //
+        if (depth <= REVERSE_FUTILITY_MAX_DEPTH && std::abs(beta) < MATE_THRESHOLD) {
 #if ENABLE_QSEARCH_DIAGNOSTICS
-        && (increment_diagnostic(tls, SearchDiagCounter::NmpSearches), true)
+            increment_diagnostic(tls, SearchDiagCounter::RfpAttempts);
 #endif
-        && try_null_move_pruning(pos,king_is_in_check,depth,alpha,beta,ply,static_eval,nmp_score,tls))
-    {
+            const int rfp_margin = REVERSE_FUTILITY_MARGIN * (depth-improving); // This margin can be tuned
+            if (static_eval - rfp_margin >= beta) {
 #if ENABLE_QSEARCH_DIAGNOSTICS
-        increment_diagnostic(tls, SearchDiagCounter::NmpCutoffs);
+                increment_diagnostic(tls, SearchDiagCounter::RfpCutoffs);
 #endif
-        return {nmp_score,Move()};
-	}
-    // End of Null-move pruning
+                return { static_eval,Move() };
+            }
+        }
+
+
+        // NULL Move Pruning Here
+
+        const bool nmp_candidate = null_move_allowed && depth >= NMP_MIN_DEPTH &&
+            std::abs(beta) < MATE_THRESHOLD && pos.has_enough_material_for_nmp();
+
+#if ENABLE_QSEARCH_DIAGNOSTICS
+        if (nmp_candidate) increment_diagnostic(tls, SearchDiagCounter::NmpCandidates);
+#endif
+        int nmp_score;
+        if (nmp_candidate && static_eval >= beta
+#if ENABLE_QSEARCH_DIAGNOSTICS
+            && (increment_diagnostic(tls, SearchDiagCounter::NmpSearches), true)
+#endif
+            && try_null_move_pruning(pos, king_is_in_check, depth, alpha, beta, ply, static_eval, nmp_score, tls))
+        {
+#if ENABLE_QSEARCH_DIAGNOSTICS
+            increment_diagnostic(tls, SearchDiagCounter::NmpCutoffs);
+#endif
+            return { nmp_score,Move() };
+        }
+        // End of Null-move pruning
+    }
 	//Generate moves
 	MoveList& moves = tls->move_lists[ply];
 	MoveList& searched_quiets = tls->searched_quiets[ply];
@@ -229,19 +245,6 @@ SearchResult Engine::negamax(Position& pos, int depth, int alpha, int beta, int 
 		return terminal_eval(pos, king_is_in_check,ply);
     }
     
-
-    //Futility Purning prerequisites here Here
-    int current_eval=-MATE_SCORE;
-    if (depth<=2)
-	{
-        if (static_eval != -MATE_SCORE)
-            current_eval = static_eval;
-        else {
-            current_eval = evaluate(pos, nullptr,
-                EVAL_MATERIAL | EVAL_POSITIONAL | EVAL_PAWN_STRUCTURE, &tls->get_pawn_table());
-            if (!pos.is_white_to_move()) current_eval = -current_eval;
-        }
-    }
     
     // Late Move Reduction prerequisites here
     int moves_searched=0;
@@ -277,7 +280,7 @@ SearchResult Engine::negamax(Position& pos, int depth, int alpha, int beta, int 
 #if ENABLE_QSEARCH_DIAGNOSTICS
             && (increment_diagnostic(tls, SearchDiagCounter::FutilityChecks), true)
 #endif
-            && should_futility_prune(depth,current_eval,alpha,king_is_in_check,move))
+            && should_futility_prune(depth,static_eval,alpha,king_is_in_check,move, improving))
         {
 #if ENABLE_QSEARCH_DIAGNOSTICS
             increment_diagnostic(tls, SearchDiagCounter::FutilityPrunes);
@@ -288,6 +291,7 @@ SearchResult Engine::negamax(Position& pos, int depth, int alpha, int beta, int 
         int reduction = 0;
         if (!is_dangerous_passer_push(pos, move)) {
             reduction = late_move_reduction(depth, moves_searched, move, ply, tls, previous_move);
+            if (reduction > 0 && !improving && !king_is_in_check) reduction++;
         }
 #if ENABLE_QSEARCH_DIAGNOSTICS
         if (reduction > 0) increment_diagnostic(tls, SearchDiagCounter::LmrReductions);
@@ -401,11 +405,11 @@ SearchResult Engine::negamax(Position& pos, int depth, int alpha, int beta, int 
     return {best_score,best_move,is_result_tempered};
 }
 
-bool Engine::should_futility_prune(int depth, int eval, int alpha, bool in_check,const Move& move) {
+bool Engine::should_futility_prune(int depth, int eval, int alpha, bool in_check,const Move& move, const bool improving) {
 	if (depth > 3) return false;
     bool is_quiet = move.piece_captured == PieceType::None && move.promotion_piece == PieceType::None;
     if (in_check || !is_quiet) return false;
-    if (depth == 1 && eval + FUTILITY_MARGIN_D1 <= alpha) return true;
+    if (depth == 1 && eval + FUTILITY_MARGIN_D1 +improving * FUTILITY_IMPROVING_BONUS <= alpha) return true;
     if (depth == 2 && eval + FUTILITY_MARGIN_D2 <= alpha) return true;
     return false;
 }
@@ -798,7 +802,12 @@ void Engine::root_pvs(const Position& pos, MoveList& root_moves,
     increment_diagnostic(tls, SearchDiagCounter::PvMovesGenerated, root_moves.size());
 #endif
 
-
+    int root_eval = EVAL_NONE;
+    if (pos.get_checkers() == 0) {
+        root_eval = evaluate(pos, nullptr, &tls->get_pawn_table());
+        if (!pos.is_white_to_move()) root_eval = -root_eval;
+    }
+    tls->static_evales[0] = root_eval;
     Position b = pos;
     for (size_t i = 0; i < root_moves.size(); ++i) {
         if (stop_search.load(std::memory_order_relaxed)) break;

@@ -53,7 +53,7 @@ private:
         int qply, ThreadLocalData* tls, uint64_t checkers = CHECKERS_UNKNOWN,
         bool after_check_invasion = false);
     bool should_futility_prune(int depth, int eval, int alpha, bool in_check,
-        const Move& move);
+        const Move& move, const bool improving=false);
     int late_move_reduction(int depth, int moves_searched, const Move& move,
         int ply, ThreadLocalData* tls, const Move& previous_move);
     void initialize_lmr_tables();

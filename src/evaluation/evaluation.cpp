@@ -5,15 +5,14 @@
 
 
 template<bool isTracing>
-int evaluate(const Position& pos, Trace* trace, uint8_t terms_mask, PawnTable* pawn_table) {
+int evaluate(const Position& pos, Trace* trace, PawnTable* pawn_table) {
 	EvaluationResult score = { 0,0 };
 	PawnData pawn_data{};
 	EvalContext ctx(pos, pawn_data);
 
 	eval_material<isTracing>(score, pos, trace);
 	eval_positional<isTracing>(score, pos, trace);
-	eval_pawns<isTracing>(score, ctx, pawn_table, trace); 
-	if (terms_mask != EvalAll) return tapered(score, pos.get_game_phase());
+	eval_pawns<isTracing>(score, ctx, pawn_table, trace);
 	eval_king_safety<isTracing>(score, ctx, trace);
 
 	eval_mobility<isTracing>(score, ctx, trace);
@@ -64,8 +63,8 @@ bool trace_eval_agree(const Position& pos, const EvaluationResult weights[PARAM_
 }
 
 // Emit both tracing variants in the translation unit containing the definitions.
-template int evaluate<false>(const Position&, Trace*, uint8_t, PawnTable*);
-template int evaluate<true>(const Position&, Trace*, uint8_t, PawnTable*);
+template int evaluate<false>(const Position&, Trace*, PawnTable*);
+template int evaluate<true>(const Position&, Trace*, PawnTable*);
 template void eval_material<false>(EvaluationResult&, const Position&, Trace*);
 template void eval_material<true>(EvaluationResult&, const Position&, Trace*);
 template void eval_positional<false>(EvaluationResult&, const Position&, Trace*);
