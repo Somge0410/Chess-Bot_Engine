@@ -206,7 +206,7 @@ void eval_dynamic_pawns(EvaluationResult& score, EvalContext& ctx, Trace* trace)
 
 			if (ctx.get_attacks(pawn_color) & bit64(pawn_square)) {
 				addTerm<isTracing>(score,
-					static_cast<EvalParam>(EvalParam::PROTECTED_PASSED_PAWNS_START + bucket),
+					static_cast<EvalParam>(EvalParam::PROTECTED_ISOLANI_START + bucket),
 					sign, trace);
 			}
 		}

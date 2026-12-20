@@ -2,5 +2,5 @@
 # Relative paths start from this folder. The books live in data/tuning/ (ignored by git);
 # they are Stockfish 19 labels made with scripts/sf_label.py and scripts/sf_convert.py.
 # side_to_move_wdl = 0: labels are from White's view. position_limit = 0: use all positions.
-#../../data/tuning/quiet-labeled.sf19-15k.book,0,0
-../../data/tuning/lichess-big3-resolved.sf19-15k.book,0,0
+../../data/tuning/quiet-labeled.sf19-15k.book,0,0
+#../../data/tuning/lichess-big3-resolved.sf19-15k.book,0,0
