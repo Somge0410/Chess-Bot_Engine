@@ -60,7 +60,7 @@ struct ThreadLocalData {
         }
 #endif
         nodes_until_time_check = TIME_CHECK_INTERVAL;
-    }
+    } 
     void clear_heuristics() {
         std::memset(killer_moves, 0, sizeof(killer_moves));
         std::memset(history_scores, 0, sizeof(history_scores));
