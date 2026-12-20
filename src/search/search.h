@@ -4,7 +4,7 @@
 #include <cstdint>
 #include <cstring>
 #include <cassert>
-
+ 
 #include "Move.h"
 #include "pawn_table.h"
 #include "search_diagnostics.h"
