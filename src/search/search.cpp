@@ -171,6 +171,12 @@ SearchResult Engine::negamax(Position& pos, int depth, int alpha, int beta, int 
         if (!pos.is_white_to_move()) static_eval = -static_eval;
 
         if (ply >= 2 && tls->static_evales[ply - 2] != EVAL_NONE) improving = static_eval > tls->static_evales[ply - 2];
+#if ENABLE_QSEARCH_DIAGNOSTICS
+        increment_diagnostic(tls, SearchDiagCounter::ImprovingChecks);
+        if (improving) increment_diagnostic(tls, SearchDiagCounter::ImprovingTrue);
+        if (ply < 2 || tls->static_evales[ply - 2] == EVAL_NONE)
+            increment_diagnostic(tls, SearchDiagCounter::ImprovingNoReference);
+#endif
         tls->static_evales[ply] = static_eval;
 
     }
@@ -191,6 +197,9 @@ SearchResult Engine::negamax(Position& pos, int depth, int alpha, int beta, int 
             if (static_eval - rfp_margin >= beta) {
 #if ENABLE_QSEARCH_DIAGNOSTICS
                 increment_diagnostic(tls, SearchDiagCounter::RfpCutoffs);
+                // Would this node have been cut without the improving bonus?
+                if (improving && static_eval - REVERSE_FUTILITY_MARGIN * depth < beta)
+                    increment_diagnostic(tls, SearchDiagCounter::RfpImprovingCutoffs);
 #endif
                 return { static_eval,Move() };
             }
@@ -289,12 +298,21 @@ SearchResult Engine::negamax(Position& pos, int depth, int alpha, int beta, int 
 		}
         // Late Move Reduction
         int reduction = 0;
+#if ENABLE_QSEARCH_DIAGNOSTICS
+        bool extra_reduction = false;
+#endif
         if (!is_dangerous_passer_push(pos, move)) {
             reduction = late_move_reduction(depth, moves_searched, move, ply, tls, previous_move);
-            if (reduction > 0 && !improving && !king_is_in_check) reduction++;
+            if (reduction > 0 && !improving && !king_is_in_check) {
+                //reduction++;
+#if ENABLE_QSEARCH_DIAGNOSTICS
+                extra_reduction = true;
+#endif
+            }
         }
 #if ENABLE_QSEARCH_DIAGNOSTICS
         if (reduction > 0) increment_diagnostic(tls, SearchDiagCounter::LmrReductions);
+        if (extra_reduction) increment_diagnostic(tls, SearchDiagCounter::LmrNotImprovingExtra);
 #endif
         moves_searched++;
         //Now make the move
@@ -331,6 +349,7 @@ SearchResult Engine::negamax(Position& pos, int depth, int alpha, int beta, int 
             if (reduction > 0 && evaluation > alpha) {
 #if ENABLE_QSEARCH_DIAGNOSTICS
                 increment_diagnostic(tls, SearchDiagCounter::LmrResearches);
+                if (extra_reduction) increment_diagnostic(tls, SearchDiagCounter::LmrNotImprovingExtraResearches);
 #endif
                 other_result = negamax(pos, new_depth, -alpha - 1, -alpha, ply + 1,tls,move,child_checkers);
                 evaluation = -other_result.score;

@@ -42,6 +42,7 @@ static void print_search_diagnostics(Engine& engine) {
 #define SPSA_INT_PARAMS(X) \
     X(PAWN_TABLE_SIZE_LOG2, PAWN_TABLE_MIN_SIZE_LOG2, PAWN_TABLE_MAX_SIZE_LOG2) \
     X(FUTILITY_MARGIN_D1, 0, 10000) \
+    X(FUTILITY_IMPROVING_BONUS, 0, 10000) \
     X(FUTILITY_MARGIN_D2, 0, 10000) \
     X(MAX_QUIET_PLY, 1, 64) \
     X(LMR_MIN_DEPTH, 0, 64) \

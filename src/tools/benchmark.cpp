@@ -260,6 +260,29 @@ void print_search_diagnostics_summary(const SearchDiagnostics& d, const std::str
                 SearchDiagCounter::PvsZeroWindowSearches), "%)"));
     print_diagnostic_row(p, "Check extensions", diagnostic_text(value(SearchDiagCounter::CheckExtensions)));
 
+    print_diagnostic_section(p, "IMPROVING");
+    print_diagnostic_row(p, "Nodes with static eval",
+        diagnostic_text(value(SearchDiagCounter::ImprovingChecks)));
+    print_diagnostic_row(p, "Improving true",
+        diagnostic_text(value(SearchDiagCounter::ImprovingTrue), "  (",
+            rate(SearchDiagCounter::ImprovingTrue, SearchDiagCounter::ImprovingChecks), "%)"));
+    print_diagnostic_row(p, "No reference eval (ply < 2)",
+        diagnostic_text(value(SearchDiagCounter::ImprovingNoReference), "  (",
+            rate(SearchDiagCounter::ImprovingNoReference, SearchDiagCounter::ImprovingChecks), "%)"));
+    print_diagnostic_row(p, "RFP cutoffs only via improving",
+        diagnostic_text(value(SearchDiagCounter::RfpImprovingCutoffs), "  (",
+            rate(SearchDiagCounter::RfpImprovingCutoffs, SearchDiagCounter::RfpCutoffs), "% of RFP cutoffs)"));
+    print_diagnostic_row(p, "LMR extra ply (not improving)",
+        diagnostic_text(value(SearchDiagCounter::LmrNotImprovingExtra), "  (",
+            rate(SearchDiagCounter::LmrNotImprovingExtra, SearchDiagCounter::LmrReductions), "% of LMR reductions)"));
+    print_diagnostic_row(p, "LMR re-searches / extra ply",
+        diagnostic_text(value(SearchDiagCounter::LmrNotImprovingExtraResearches), "  (",
+            rate(SearchDiagCounter::LmrNotImprovingExtraResearches, SearchDiagCounter::LmrNotImprovingExtra),
+            "% of extra-ply moves)"));
+    print_diagnostic_row(p, "LMR re-searches / all",
+        diagnostic_text(value(SearchDiagCounter::LmrResearches), "  (",
+            rate(SearchDiagCounter::LmrResearches, SearchDiagCounter::LmrReductions), "% of LMR reductions)"));
+
     constexpr const char* source_names[MOVE_ORDER_SOURCE_COUNT] = {
         "TT", "win-cap", "promotion", "killer", "counter", "history", "lose-cap"
     };

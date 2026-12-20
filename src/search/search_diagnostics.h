@@ -44,6 +44,12 @@ enum class SearchDiagCounter : std::size_t {
     PvsZeroWindowSearches,
     PvsFullWindowResearches,
     CheckExtensions,
+    ImprovingChecks,
+    ImprovingTrue,
+    ImprovingNoReference,
+    RfpImprovingCutoffs,
+    LmrNotImprovingExtra,
+    LmrNotImprovingExtraResearches,
 
     BestSourceTT,
     BestSourceWinningCapture,
