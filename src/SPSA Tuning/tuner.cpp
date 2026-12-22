@@ -569,6 +569,39 @@ static void compute_gradient(ThreadPool& thread_pool, parameters_t& gradient, co
     }
 }
 
+// Factor that gives the tuned eval the same average size as the reference eval
+// (the weights the run started from) on the tuning positions. Multiplying all
+// weights by one factor does not change the fit, because K absorbs it.
+static tune_t get_reference_scale(const vector<Entry>& entries, const parameters_t& reference, const parameters_t& tuned)
+{
+    tune_t reference_sum = 0;
+    tune_t tuned_sum = 0;
+    size_t used = 0;
+    for (const auto& entry : entries)
+    {
+        const tune_t reference_eval = linear_eval(entry, reference);
+        if (abs(reference_eval) > TuneEval::reference_scale_max_abs_eval)
+        {
+            continue;
+        }
+        reference_sum += abs(reference_eval);
+        tuned_sum += abs(linear_eval(entry, tuned));
+        used++;
+    }
+
+    if (used == 0 || tuned_sum <= 0 || reference_sum <= 0)
+    {
+        cout << "Reference scale: no usable positions, weights are written unscaled" << endl;
+        return 1;
+    }
+
+    const tune_t scale = reference_sum / tuned_sum;
+    cout << "Reference scale: average |eval| starting weights " << reference_sum / used
+        << ", tuned weights " << tuned_sum / used << " (" << used << " positions with |eval| <= "
+        << TuneEval::reference_scale_max_abs_eval << ")" << endl;
+    cout << "Reference scale: all weights are multiplied by " << scale << endl;
+    return scale;
+}
 
 void Tuner::run(const std::vector<DataSource>& sources)
 {
@@ -581,6 +614,7 @@ void Tuner::run(const std::vector<DataSource>& sources)
 
     cout << "Getting initial parameters..." << endl;
     auto parameters = TuneEval::get_initial_parameters();
+    const parameters_t reference_parameters = parameters;
     cout << "Got " << parameters.size() << " parameters" << endl;
 
     cout << "Initial parameters:" << endl;
@@ -693,7 +727,12 @@ void Tuner::run(const std::vector<DataSource>& sources)
     }
 
     thread_pool.stop();
+    tune_t scale = 1;
+    if constexpr (TuneEval::match_reference_scale)
+    {
+        scale = get_reference_scale(entries, reference_parameters, parameters);
+    }
     const auto weights_path = find_weights_file();
-    TuneEval::write_parameters(parameters, weights_path.string());
+    TuneEval::write_parameters(parameters, weights_path.string(), scale);
     cout << "Wrote complete tuned weights to " << weights_path.string() << endl;
 }

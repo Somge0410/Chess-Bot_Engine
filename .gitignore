@@ -423,3 +423,6 @@ test_engine
 Chess-Bot_Engine
 *.exey
 /on = Get-Content -Raw CMakeSettings.json  ConvertFrom-Json; $json.configurations  Select-Object -ExpandProperty name
+
+# Tuning data: large position files, kept out of git (see src/SPSA Tuning/sources.csv)
+data/tuning/
