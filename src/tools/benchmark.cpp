@@ -272,13 +272,13 @@ void print_search_diagnostics_summary(const SearchDiagnostics& d, const std::str
     print_diagnostic_row(p, "RFP cutoffs only via improving",
         diagnostic_text(value(SearchDiagCounter::RfpImprovingCutoffs), "  (",
             rate(SearchDiagCounter::RfpImprovingCutoffs, SearchDiagCounter::RfpCutoffs), "% of RFP cutoffs)"));
-    print_diagnostic_row(p, "LMR extra ply (not improving)",
-        diagnostic_text(value(SearchDiagCounter::LmrNotImprovingExtra), "  (",
-            rate(SearchDiagCounter::LmrNotImprovingExtra, SearchDiagCounter::LmrReductions), "% of LMR reductions)"));
-    print_diagnostic_row(p, "LMR re-searches / extra ply",
-        diagnostic_text(value(SearchDiagCounter::LmrNotImprovingExtraResearches), "  (",
-            rate(SearchDiagCounter::LmrNotImprovingExtraResearches, SearchDiagCounter::LmrNotImprovingExtra),
-            "% of extra-ply moves)"));
+    print_diagnostic_row(p, "LMR reductions / not improving",
+        diagnostic_text(value(SearchDiagCounter::LmrNotImprovingReductions), "  (",
+            rate(SearchDiagCounter::LmrNotImprovingReductions, SearchDiagCounter::LmrReductions), "% of LMR reductions)"));
+    print_diagnostic_row(p, "LMR re-searches / not improving",
+        diagnostic_text(value(SearchDiagCounter::LmrNotImprovingResearches), "  (",
+            rate(SearchDiagCounter::LmrNotImprovingResearches, SearchDiagCounter::LmrNotImprovingReductions),
+            "% of not-improving reductions)"));
     print_diagnostic_row(p, "LMR re-searches / all",
         diagnostic_text(value(SearchDiagCounter::LmrResearches), "  (",
             rate(SearchDiagCounter::LmrResearches, SearchDiagCounter::LmrReductions), "% of LMR reductions)"));

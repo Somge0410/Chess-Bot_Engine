@@ -193,7 +193,7 @@ SearchResult Engine::negamax(Position& pos, int depth, int alpha, int beta, int 
 #if ENABLE_QSEARCH_DIAGNOSTICS
             increment_diagnostic(tls, SearchDiagCounter::RfpAttempts);
 #endif
-            const int rfp_margin = REVERSE_FUTILITY_MARGIN * (depth-0*improving); // This margin can be tuned
+            const int rfp_margin = REVERSE_FUTILITY_MARGIN * depth - improving * RFP_IMPROVING_BONUS;
             if (static_eval - rfp_margin >= beta) {
 #if ENABLE_QSEARCH_DIAGNOSTICS
                 increment_diagnostic(tls, SearchDiagCounter::RfpCutoffs);
@@ -298,21 +298,15 @@ SearchResult Engine::negamax(Position& pos, int depth, int alpha, int beta, int 
 		}
         // Late Move Reduction
         int reduction = 0;
-#if ENABLE_QSEARCH_DIAGNOSTICS
-        bool extra_reduction = false;
-#endif
+        // In check there is no static eval, so use the improving table:
+        // evasions should not get the (usually larger) not-improving reduction.
+        const bool lmr_improving = improving || king_is_in_check;
         if (!is_dangerous_passer_push(pos, move)) {
-            reduction = late_move_reduction(depth, moves_searched, move, ply, tls, previous_move);
-            if (reduction > 0 && !improving && !king_is_in_check) {
-                reduction++;
-#if ENABLE_QSEARCH_DIAGNOSTICS
-                extra_reduction = true;
-#endif
-            }
+            reduction = late_move_reduction(depth, moves_searched, move, ply, tls, previous_move, lmr_improving);
         }
 #if ENABLE_QSEARCH_DIAGNOSTICS
         if (reduction > 0) increment_diagnostic(tls, SearchDiagCounter::LmrReductions);
-        if (extra_reduction) increment_diagnostic(tls, SearchDiagCounter::LmrNotImprovingExtra);
+        if (reduction > 0 && !lmr_improving) increment_diagnostic(tls, SearchDiagCounter::LmrNotImprovingReductions);
 #endif
         moves_searched++;
         //Now make the move
@@ -349,7 +343,7 @@ SearchResult Engine::negamax(Position& pos, int depth, int alpha, int beta, int 
             if (reduction > 0 && evaluation > alpha) {
 #if ENABLE_QSEARCH_DIAGNOSTICS
                 increment_diagnostic(tls, SearchDiagCounter::LmrResearches);
-                if (extra_reduction) increment_diagnostic(tls, SearchDiagCounter::LmrNotImprovingExtraResearches);
+                if (!lmr_improving) increment_diagnostic(tls, SearchDiagCounter::LmrNotImprovingResearches);
 #endif
                 other_result = negamax(pos, new_depth, -alpha - 1, -alpha, ply + 1,tls,move,child_checkers);
                 evaluation = -other_result.score;
@@ -428,18 +422,18 @@ bool Engine::should_futility_prune(int depth, int eval, int alpha, bool in_check
 	if (depth > 3) return false;
     bool is_quiet = move.piece_captured == PieceType::None && move.promotion_piece == PieceType::None;
     if (in_check || !is_quiet) return false;
-    if (depth == 1 && eval + FUTILITY_MARGIN_D1 +0*improving * FUTILITY_IMPROVING_BONUS <= alpha) return true;
+    if (depth == 1 && eval + FUTILITY_MARGIN_D1 + improving * FUTILITY_IMPROVING_BONUS <= alpha) return true;
     if (depth == 2 && eval + FUTILITY_MARGIN_D2 <= alpha) return true;
     return false;
 }
-int Engine::late_move_reduction(int depth, int moves_searched, const Move& move, int ply, ThreadLocalData* tls, const Move& previous_move) {
+int Engine::late_move_reduction(int depth, int moves_searched, const Move& move, int ply, ThreadLocalData* tls, const Move& previous_move, bool improving) {
     if (depth >= 64 || moves_searched >= 218) return 7;
     if (depth < LMR_MIN_DEPTH || moves_searched +1<LMR_FIRST_REDUCED_MOVE) return 0; // No reduction for the first move
     bool is_killer = (ply > 0 && (move == tls->killer_moves[ply][0] || move == tls->killer_moves[ply][1]));
     if (is_killer) return 0;
     bool is_quiet = move.is_quiet();
     if (is_quiet) {
-        return quiet_lmr[depth][moves_searched];
+        return quiet_lmr[improving ? 1 : 0][depth][moves_searched];
     }
     else {
         return tactical_lmr[depth][moves_searched];
@@ -449,12 +443,16 @@ void Engine::initialize_lmr_tables() {
     for (int depth = 0; depth < LMR_DEPTH_COUNT; ++depth) {
         for (int move_count = 0; move_count < LMR_MOVE_COUNT; ++move_count) {
             if (depth <= 1 || move_count <= 1) {
-                quiet_lmr[depth][move_count] = 0;
+                quiet_lmr[0][depth][move_count] = 0;
+                quiet_lmr[1][depth][move_count] = 0;
                 tactical_lmr[depth][move_count] = 0;
                 continue;
             }
-            quiet_lmr[depth][move_count] = static_cast<uint8_t>(std::clamp(
-                static_cast<int>(Q_LOG_BASE + std::log(depth) * std::log(move_count) / Q_LOG_DIV), 0, depth - 1));
+            const double log_term = std::log(depth) * std::log(move_count) / Q_LOG_DIV;
+            quiet_lmr[0][depth][move_count] = static_cast<uint8_t>(std::clamp(
+                static_cast<int>(Q_LOG_BASE_NOT_IMPROVING + log_term), 0, depth - 1));
+            quiet_lmr[1][depth][move_count] = static_cast<uint8_t>(std::clamp(
+                static_cast<int>(Q_LOG_BASE_IMPROVING + log_term), 0, depth - 1));
             tactical_lmr[depth][move_count] = static_cast<uint8_t>(std::clamp(
                 static_cast<int>(LOG_BASE + std::log(depth) * std::log(move_count) / LOG_DIV), 0, depth - 1));
         }

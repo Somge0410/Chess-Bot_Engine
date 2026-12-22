@@ -71,6 +71,7 @@ static void print_search_diagnostics(Engine& engine) {
     X(ROOT_PERTURBATION_MAX_BAND_SIZE, 0, 256) \
     X(REVERSE_FUTILITY_MAX_DEPTH, 0, 64) \
     X(REVERSE_FUTILITY_MARGIN, 0, 100000) \
+    X(RFP_IMPROVING_BONUS, 0, 1000) \
     X(PAWN_PUSH_SCORE1, -10000, 10000) \
     X(PAWN_PUSH_SCORE2, -10000, 10000) \
     X(PAWN_PUSH_SCORE3, -10000, 10000) \
@@ -101,7 +102,8 @@ static void print_search_diagnostics(Engine& engine) {
     X(TIME_MARGIN, -100000.0, 100000.0) \
     X(LOG_BASE, 0.0, 10.0) \
     X(LOG_DIV, 1.0, 1000.0) \
-    X(Q_LOG_BASE, 0.0, 10.0) \
+    X(Q_LOG_BASE_IMPROVING, 0.0, 10.0) \
+    X(Q_LOG_BASE_NOT_IMPROVING, 0.0, 10.0) \
     X(Q_LOG_DIV, 1.0, 1000.0)
 
 static void print_spsa_options() {

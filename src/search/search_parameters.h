@@ -75,7 +75,10 @@ inline double MAX_MOVE_COUNT_REDUCTION = 8.0;
 inline double TIME_MARGIN = 0.4083;
 inline double LOG_BASE = 0.299;
 inline double LOG_DIV = 3.837;
-inline double Q_LOG_BASE = 1.296;
+// Quiet LMR base, split by whether the static eval is improving.
+// Both start at the old Q_LOG_BASE, so the defaults change nothing.
+inline double Q_LOG_BASE_IMPROVING = 1.296;
+inline double Q_LOG_BASE_NOT_IMPROVING = 1.296;
 inline double Q_LOG_DIV = 3.2079;
 
 // --- NEU: Root Move Perturbation (Multi-Threading) ---
@@ -85,6 +88,7 @@ inline int ROOT_PERTURBATION_MAX_BAND_SIZE = 16;
 
 inline int REVERSE_FUTILITY_MAX_DEPTH = 7;
 inline int REVERSE_FUTILITY_MARGIN = 138;
+inline int RFP_IMPROVING_BONUS = 0;
 
 inline int PAWN_PUSH_SCORE1 = 52;
 inline int PAWN_PUSH_SCORE2 = 20;

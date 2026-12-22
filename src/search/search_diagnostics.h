@@ -48,8 +48,8 @@ enum class SearchDiagCounter : std::size_t {
     ImprovingTrue,
     ImprovingNoReference,
     RfpImprovingCutoffs,
-    LmrNotImprovingExtra,
-    LmrNotImprovingExtraResearches,
+    LmrNotImprovingReductions,
+    LmrNotImprovingResearches,
 
     BestSourceTT,
     BestSourceWinningCapture,

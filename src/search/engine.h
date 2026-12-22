@@ -55,7 +55,7 @@ private:
     bool should_futility_prune(int depth, int eval, int alpha, bool in_check,
         const Move& move, const bool improving=false);
     int late_move_reduction(int depth, int moves_searched, const Move& move,
-        int ply, ThreadLocalData* tls, const Move& previous_move);
+        int ply, ThreadLocalData* tls, const Move& previous_move, bool improving);
     void initialize_lmr_tables();
     bool try_null_move_pruning(Position& pos, bool is_in_check, int depth,
         int alpha, int beta, int ply, int static_eval, int& out_score,
@@ -102,6 +102,7 @@ private:
     std::array<uint64_t, DIAGNOSTIC_ITERATION_DEPTH_COUNT> diagnostic_iteration_nodes{};
     std::array<uint64_t, DIAGNOSTIC_ITERATION_DEPTH_COUNT> diagnostic_iteration_time_ms{};
 #endif
-    std::array<std::array<uint8_t, LMR_MOVE_COUNT>, LMR_DEPTH_COUNT> quiet_lmr{};
+    // Indexed [improving][depth][move_count]
+    std::array<std::array<std::array<uint8_t, LMR_MOVE_COUNT>, LMR_DEPTH_COUNT>, 2> quiet_lmr{};
     std::array<std::array<uint8_t, LMR_MOVE_COUNT>, LMR_DEPTH_COUNT> tactical_lmr{};
 };
