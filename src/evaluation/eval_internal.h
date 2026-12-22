@@ -11,17 +11,6 @@ inline int tapered(EvaluationResult score, int game_phase) {
 	game_phase = std::clamp(game_phase, 0, MAX_GAME_PHASE);
 	return (score.mg_score * game_phase + score.eg_score * (24 - game_phase)) / 24;
 }
-enum EvalTerms : uint8_t {
-	EVAL_MATERIAL = 1 << 0,
-	EVAL_POSITIONAL = 1 << 1,
-	EVAL_PAWN_STRUCTURE = 1 << 2,
-	EVAL_KING_SAFETY = 1 << 3,
-	EVAL_MOBILITY = 1 << 4,
-	EVAL_ROOK_ACTIVITY = 1 << 5,
-	EVAL_MINOR_PIECES = 1 << 6,
-
-	EvalAll = EVAL_MATERIAL | EVAL_POSITIONAL | EVAL_PAWN_STRUCTURE | EVAL_KING_SAFETY | EVAL_MOBILITY | EVAL_ROOK_ACTIVITY | EVAL_MINOR_PIECES
-};
 
 template <bool isTracing>
 void eval_mobility(EvaluationResult& score, const EvalContext& ctx, Trace* trace);

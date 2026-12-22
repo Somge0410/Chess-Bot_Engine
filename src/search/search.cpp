@@ -171,8 +171,7 @@ SearchResult Engine::negamax(Position& pos, int depth, int alpha, int beta, int 
     if (nmp_candidate) increment_diagnostic(tls, SearchDiagCounter::NmpCandidates);
 #endif
     if (!king_is_in_check && ((depth <= REVERSE_FUTILITY_MAX_DEPTH && !is_pv_node) || nmp_candidate)) {
-        static_eval = evaluate(pos, nullptr,
-            EVAL_MATERIAL | EVAL_POSITIONAL | EVAL_PAWN_STRUCTURE, &tls->get_pawn_table());
+        static_eval = evaluate(pos, nullptr, &tls->get_pawn_table());
         if (!pos.is_white_to_move()) static_eval = -static_eval;
     }
     if (!king_is_in_check && depth <= REVERSE_FUTILITY_MAX_DEPTH && std::abs(beta) < MATE_THRESHOLD && !is_pv_node) {
@@ -237,8 +236,7 @@ SearchResult Engine::negamax(Position& pos, int depth, int alpha, int beta, int 
         if (static_eval != -MATE_SCORE)
             current_eval = static_eval;
         else {
-            current_eval = evaluate(pos, nullptr,
-                EVAL_MATERIAL | EVAL_POSITIONAL | EVAL_PAWN_STRUCTURE, &tls->get_pawn_table());
+            current_eval = evaluate(pos, nullptr, &tls->get_pawn_table());
             if (!pos.is_white_to_move()) current_eval = -current_eval;
         }
     }
