@@ -7,8 +7,7 @@
 
 
 template <bool isTracing = false>
-int evaluate(const Position& pos, Trace* trace = nullptr, uint8_t terms_mask = EvalAll,
-    PawnTable* pawn_table = nullptr);
+int evaluate(const Position& pos, Trace* trace = nullptr, PawnTable* pawn_table = nullptr);
 
 bool trace_eval_agree(const Position& pos, const EvaluationResult weights[PARAM_COUNT]);
 

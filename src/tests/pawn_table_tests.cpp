@@ -115,14 +115,14 @@ int run_pawn_table_tests() {
     };
     for (std::string_view fen : positions) {
         Position pos(fen);
-        const int score = evaluate(pos, nullptr, EvalAll, &table);
-        check(evaluate(pos, nullptr, EvalAll, &table) == score,
+        const int score = evaluate(pos, nullptr, &table);
+        check(evaluate(pos, nullptr, &table) == score,
             "a cache hit must preserve full evaluation");
 #if ENABLE_QSEARCH_DIAGNOSTICS
         const PawnTableDiagnostics before_trace = table.diagnostics();
 #endif
         Trace trace;
-        const int fresh = evaluate<true>(pos, &trace, EvalAll, &table);
+        const int fresh = evaluate<true>(pos, &trace, &table);
         check(score == fresh, "cached and fresh traced evaluation must agree");
         check(get_trace_eval(&trace, EvalWeights, pos.get_game_phase()) == fresh,
             "feature counts must reproduce the evaluated score");
