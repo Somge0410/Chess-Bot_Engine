@@ -193,7 +193,7 @@ SearchResult Engine::negamax(Position& pos, int depth, int alpha, int beta, int 
 #if ENABLE_QSEARCH_DIAGNOSTICS
             increment_diagnostic(tls, SearchDiagCounter::RfpAttempts);
 #endif
-            const int rfp_margin = REVERSE_FUTILITY_MARGIN * (depth-improving); // This margin can be tuned
+            const int rfp_margin = REVERSE_FUTILITY_MARGIN * (depth-0*improving); // This margin can be tuned
             if (static_eval - rfp_margin >= beta) {
 #if ENABLE_QSEARCH_DIAGNOSTICS
                 increment_diagnostic(tls, SearchDiagCounter::RfpCutoffs);
@@ -304,7 +304,7 @@ SearchResult Engine::negamax(Position& pos, int depth, int alpha, int beta, int 
         if (!is_dangerous_passer_push(pos, move)) {
             reduction = late_move_reduction(depth, moves_searched, move, ply, tls, previous_move);
             if (reduction > 0 && !improving && !king_is_in_check) {
-                //reduction++;
+                reduction++;
 #if ENABLE_QSEARCH_DIAGNOSTICS
                 extra_reduction = true;
 #endif
@@ -428,7 +428,7 @@ bool Engine::should_futility_prune(int depth, int eval, int alpha, bool in_check
 	if (depth > 3) return false;
     bool is_quiet = move.piece_captured == PieceType::None && move.promotion_piece == PieceType::None;
     if (in_check || !is_quiet) return false;
-    if (depth == 1 && eval + FUTILITY_MARGIN_D1 +improving * FUTILITY_IMPROVING_BONUS <= alpha) return true;
+    if (depth == 1 && eval + FUTILITY_MARGIN_D1 +0*improving * FUTILITY_IMPROVING_BONUS <= alpha) return true;
     if (depth == 2 && eval + FUTILITY_MARGIN_D2 <= alpha) return true;
     return false;
 }
