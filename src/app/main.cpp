@@ -54,7 +54,9 @@ int main(int argc, char* argv[]) {
     if (argc >= 2 && std::string(argv[1]) == "bench_game") {
         return run_benchmark_game();
     }
-    std::ios::sync_with_stdio(false);
+    // Keep std::cout synchronized with stdio: the search thread prints "bestmove" while the
+    // UCI thread prints "readyok", and only synchronized streams are safe across threads.
+    // With sync_with_stdio(false) a "readyok" sent right after "bestmove" could get lost.
     std::cin.tie(nullptr);
     uci_loop();
     return 0;
