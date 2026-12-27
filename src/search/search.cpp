@@ -706,7 +706,9 @@ void Engine::iterative_deepening_new(int thread_id, bool is_master, Move& io_bes
 
             std::string best_uci = move_to_uci(best_move);
 
-            // Score: matt oder centipawns
+            // Score: matt oder centipawns. UCI wants both from the side to move's point of view,
+            // which is what best_score already is (negamax). GUIs and fastchess's resign
+            // adjudication rely on this.
             bool is_mate = std::abs(best_score) >= MATE_THRESHOLD;
             std::cout << "info depth " << current_depth;
             if (is_mate) {
@@ -715,7 +717,7 @@ void Engine::iterative_deepening_new(int thread_id, bool is_master, Move& io_bes
                     : -(MATE_SCORE + best_score + 1) / 2;
                 std::cout << " score mate " << mate_in;
             } else {
-                std::cout << " score cp " << (pos.get_turn() == Color::White ? best_score : -best_score);
+                std::cout << " score cp " << best_score;
             }
             std::cout << " time " << elapsed_ms
                       << " nodes " << total_nodes

@@ -114,7 +114,13 @@ int Engine::quiescence_search(Position& pos, int alpha, int beta, int search_ply
             return stand_pat;
         }
         if (stand_pat > alpha) alpha = stand_pat;
-		const bool include_quiet_checks = qply == 0 || after_check_invasions;
+		// Quiet checks at qply 0 and again after every check evasion made the endgame
+		// search explode (about 10x more nodes per depth than the old version, up to
+		// 1000x in queen endings). The main search already extends checks, so they stay
+		// off. Setting QSEARCH_QUIET_CHECKS to true brings back checks at qply 0 only.
+		constexpr bool QSEARCH_QUIET_CHECKS = false;
+		(void)after_check_invasions;
+		const bool include_quiet_checks = QSEARCH_QUIET_CHECKS && qply == 0;
         if(include_quiet_checks)
             MoveGenerator::generate_captures_with_checks(pos, moves, checkers);
         else
