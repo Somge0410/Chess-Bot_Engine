@@ -292,6 +292,7 @@ SearchResult Engine::negamax(Position& pos, int depth, int alpha, int beta, int 
 #endif
         moves_searched++;
         //Now make the move
+		tt.prefetch(pos.hash_after(move));
         pos.make_move(move);
 
 		//If in check, we should increase depth by 1

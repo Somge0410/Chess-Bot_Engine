@@ -150,6 +150,7 @@ public:
 		};
 	}
 
+	uint64_t hash_after(const Move& move) const;
 
 private:
 	void rebuild_derived_state();
