@@ -1,4 +1,4 @@
-#include "engine.h"
+﻿#include "engine.h"
 
 #include <algorithm>
 
@@ -147,7 +147,7 @@ int Engine::quiescence_search(Position& pos, int alpha, int beta, int search_ply
         if (!in_check) {
             if (scores[i] == std::numeric_limits<int>::min()) break;
             const bool is_capture = move.piece_captured != PieceType::None;
-            if (is_capture && see_move(pos, move) < 0) {
+            if (is_capture && !see_move_ge(pos, move,0)) {
 #if ENABLE_QSEARCH_DIAGNOSTICS
                 increment_diagnostic(tls, SearchDiagCounter::QSeePrunes);
 #endif

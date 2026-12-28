@@ -15,12 +15,14 @@ static inline bool find_least_see_attacker(
     const PieceBoards& pieces
 ) {
     for(PieceType piece: {PieceType::Pawn, PieceType::Knight, PieceType::Bishop, PieceType::Rook, PieceType::Queen, PieceType::King}) {
+        const Bitboard pieces_mask = pieces(side, piece) & occupancy;
+        if (!pieces_mask) continue;
         const Bitboard attack_mask = piece == PieceType::Pawn
             ? pawn_attacks(to_square(to_sq), flip_color(side))
             : piece_attacks(to_square(to_sq), side, occupancy, piece);
 
         Bitboard attackers =
-            attack_mask & pieces(side, piece) & occupancy;
+            attack_mask & pieces_mask;
         if (attackers) {
             out_piece_type = piece;
             out_from_sq = lsb(attackers);

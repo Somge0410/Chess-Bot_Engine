@@ -10,7 +10,7 @@ enum MoveFlag : uint8_t {
     GivesDiscoveredCheck = 1 << 3,
     CheckKnown = 1 << 4,
 };
-struct Move{
+struct alignas(8) Move{
     Square from_square;
     Square to_square;
 
