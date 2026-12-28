@@ -107,7 +107,8 @@ public:
 	}
 	StateInfo get_state_info() const;
 	bool is_repetition_draw(int repeat = 3) const {
-		return get_position_repeat_count() >= repeat;
+		// The n-th occurrence needs at least 2(n-1) reversible moves, so often no search is needed.
+		return halfmove_clock >= 2 * (repeat - 1) && get_position_repeat_count() >= repeat;
 	}
 	bool is_fifty_move_rule_draw() const {
 		return get_half_moves() >= 100;

@@ -21,6 +21,9 @@ inline void append_piece_moves(MoveList& moves, const Position& pos,
     Bitboard possible_moves, Bitboard enemy_pieces,
     Bitboard king_checking_squares, bool is_discovered_candidate,
     Square opponent_king) {
+    if constexpr (captures_only && !with_checks) {
+        if (!(possible_moves & enemy_pieces)) return;
+    }
     const Bitboard discovery_line = is_discovered_candidate
         ? LINE_BETWEEN(from, opponent_king)
         : 0;
@@ -122,9 +125,7 @@ void MoveGenerator::generate_moves(const Position& pos, MoveList& move_list, Bit
 }
 PieceType MoveGenerator::calculate_CheckInfo(const Position& pos, CheckInfo& check_info, const Bitboard& checkers, bool with_remedy) {
     calculate_pinned_pieces(pos, check_info);
-    calculate_discovered_check(pos, check_info);
-    rook_checking_squares(pos, check_info);
-    bishop_checking_squares(pos, check_info);
+    calculate_discovered_check(pos, check_info); // also sets the rook and bishop checking squares
     knight_checking_squares(pos, check_info);
     pawn_checking_squares(pos, check_info);
     PieceType checker = PieceType::None;
@@ -138,7 +139,8 @@ void MoveGenerator::calculate_pinned_pieces(const Position& pos, CheckInfo& chec
     Bitboard possible_bishop_pinned = all_bishop_blockers & pos.get_color_pieces(check_info.own_color) & ~FOUR_CORNER_MASK;
     Bitboard opponent_rooks_queens = pos.get_pieces(check_info.op_color, PieceType::Rook) | pos.get_pieces(check_info.op_color, PieceType::Queen);
     Bitboard opponent_bishops_queens = pos.get_pieces(check_info.op_color, PieceType::Bishop) | pos.get_pieces(check_info.op_color, PieceType::Queen);
-    if (opponent_rooks_queens != 0) {
+    // Only search for pins if a slider is on a line with the king on an empty board.
+    if (rook_attacks(to_square(check_info.own_king_sq), 0) & opponent_rooks_queens) {
         Bitboard second_blockers = rook_attacks(to_square(check_info.own_king_sq), pos.get_all_pieces() ^ possible_rook_pinned) & opponent_rooks_queens & ~all_rook_bockers;
         while (second_blockers) {
             Square second_blocker_sq = lsb(second_blockers);
@@ -148,7 +150,7 @@ void MoveGenerator::calculate_pinned_pieces(const Position& pos, CheckInfo& chec
             second_blockers &= second_blockers - 1;
         }
     }
-    if (opponent_bishops_queens != 0) {
+    if (bishop_attacks(to_square(check_info.own_king_sq), 0) & opponent_bishops_queens) {
         Bitboard second_blockers = bishop_attacks(to_square(check_info.own_king_sq), pos.get_all_pieces() ^ possible_bishop_pinned) & opponent_bishops_queens & ~all_bishop_blockers;
         while (second_blockers) {
             Square second_blocker_sq = lsb(second_blockers);
@@ -162,11 +164,13 @@ void MoveGenerator::calculate_pinned_pieces(const Position& pos, CheckInfo& chec
 void MoveGenerator::calculate_discovered_check(const Position& pos, CheckInfo& check_info) {
     Bitboard all_rook_bockers = rook_attacks(check_info.op_king_sq, pos.get_all_pieces());
     Bitboard all_bishop_blockers = bishop_attacks(check_info.op_king_sq, pos.get_all_pieces());
+    check_info.rook_checking_squares = all_rook_bockers & ~check_info.own_pieces;
+    check_info.bishop_checking_squares = all_bishop_blockers & ~check_info.own_pieces;
     Bitboard possible_rook_pinned = all_rook_bockers & pos.get_color_pieces(check_info.own_color) & ~FOUR_CORNER_MASK;
     Bitboard possible_bishop_pinned = all_bishop_blockers & pos.get_color_pieces(check_info.own_color) & ~FOUR_CORNER_MASK;
     Bitboard opponent_rooks_queens = pos.get_pieces(check_info.own_color, PieceType::Rook) | pos.get_pieces(check_info.own_color, PieceType::Queen);
     Bitboard opponent_bishops_queens = pos.get_pieces(check_info.own_color, PieceType::Bishop) | pos.get_pieces(check_info.own_color, PieceType::Queen);
-    if (opponent_rooks_queens != 0) {
+    if (rook_attacks(check_info.op_king_sq, 0) & opponent_rooks_queens) {
         Bitboard second_blockers = rook_attacks(check_info.op_king_sq, pos.get_all_pieces() ^ possible_rook_pinned) & opponent_rooks_queens & ~all_rook_bockers;
         while (second_blockers) {
             Square second_blocker_sq = lsb(second_blockers);
@@ -176,7 +180,7 @@ void MoveGenerator::calculate_discovered_check(const Position& pos, CheckInfo& c
             second_blockers &= second_blockers - 1;
         }
     }
-    if (opponent_bishops_queens != 0) {
+    if (bishop_attacks(check_info.op_king_sq, 0) & opponent_bishops_queens) {
         Bitboard second_blockers = bishop_attacks(check_info.op_king_sq, pos.get_all_pieces() ^ possible_bishop_pinned) & opponent_bishops_queens & ~all_bishop_blockers;
         while (second_blockers) {
             Square second_blocker_sq = lsb(second_blockers);
@@ -187,12 +191,6 @@ void MoveGenerator::calculate_discovered_check(const Position& pos, CheckInfo& c
         }
     }
 
-}
-void MoveGenerator::rook_checking_squares(const Position& pos, CheckInfo& check_info) {
-    check_info.rook_checking_squares = rook_attacks(check_info.op_king_sq, check_info.occupied) & ~check_info.own_pieces;
-}
-void MoveGenerator::bishop_checking_squares(const Position& pos, CheckInfo& check_info) {
-	check_info.bishop_checking_squares = bishop_attacks(check_info.op_king_sq, check_info.occupied) & ~check_info.own_pieces;
 }
 void MoveGenerator::knight_checking_squares(const Position& pos, CheckInfo& check_info) {
     check_info.knight_checking_squares = knight_attacks(check_info.op_king_sq) & ~check_info.own_pieces;
@@ -250,6 +248,9 @@ void MoveGenerator::generate_king_moves(MoveList& moves, const Position& pos, co
             PieceType::None, false, false, false, discovered_check));
     }
 
+    CastlingRights king_castle_mask = check_info.own_color == Color::White ? CastlingRights::WhiteKingside : CastlingRights::BlackKingside;
+    CastlingRights queen_castle_mask = check_info.own_color == Color::White ? CastlingRights::WhiteQueenside : CastlingRights::BlackQueenside;
+    if ((pos.get_castle_rights() & (king_castle_mask | queen_castle_mask)) == 0) return;
     if (pos.attackers_more_than<false>(to_square(check_info.own_king_sq), check_info.op_color, 1).count > 0) return;
 
     const auto append_castle = [&](Square king_to, Square rook_from,
@@ -281,8 +282,6 @@ void MoveGenerator::generate_king_moves(MoveList& moves, const Position& pos, co
             discovered_checkers != 0));
     };
 
-    CastlingRights king_castle_mask = check_info.own_color == Color::White ? CastlingRights::WhiteKingside : CastlingRights::BlackKingside;
-    CastlingRights queen_castle_mask = check_info.own_color == Color::White ? CastlingRights::WhiteQueenside : CastlingRights::BlackQueenside;
     if ((pos.get_castle_rights() & king_castle_mask) != 0)
     {
         Square rook_square = check_info.own_king_sq + 3;
@@ -483,6 +482,9 @@ void MoveGenerator::generate_pawn_captures(MoveList& moves, const Position& pos,
     if (ep_square != NO_SQUARE) {
         ep_remedy |= bit64(ep_square);
     }
+    // Keep only pawns that attack an enemy piece or the en passant square.
+    const Bitboard targets = check_info.op_pieces | (ep_square != NO_SQUARE ? bit64(ep_square) : 0);
+    own_pawns &= pawn_attacks(targets, check_info.op_color);
 
     while (own_pawns) {
         const Square from = pop_lsb(own_pawns);

@@ -51,7 +51,8 @@ struct RepetitionTracker {
         current_end++;
     }
     void pop(uint64_t h) {
-        for (int i = current_start; i != current_end; i++) {
+        // The position to remove is usually the newest one, so search from the end.
+        for (int i = current_end - 1; i >= current_start; i--) {
             if (keys[i] == h) {
                 if (vals[i] == 2) current_twofold_positions--;
                 if (--vals[i] == 0) {
