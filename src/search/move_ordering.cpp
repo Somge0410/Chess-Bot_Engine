@@ -1,4 +1,4 @@
-#include "move_ordering.h"
+﻿#include "move_ordering.h"
 
 #include <algorithm>
 #include <utility>
@@ -24,23 +24,6 @@ uint64_t splitmix64(uint64_t& seed) {
     value = (value ^ (value >> 27)) * 0x94D049BB133111EBULL;
     return value ^ (value >> 31);
 }
-}
-
-static inline int pick_best(MoveList& moves, int* scores, int start, int* see_scores) {
-    int best = start;
-    for (int i = start + 1; i < (int)moves.size(); ++i) {
-        for (int i = start + 1; i < (int)moves.size(); ++i) {
-            if (scores[i] > scores[best]) {
-                best = i;
-            }
-        }
-    }
-    if (best != start) {
-        std::swap(moves[best], moves[start]);
-        std::swap(scores[best], scores[start]);
-        std::swap(see_scores[best], see_scores[start]);
-    }
-    return start;
 }
 
 static int score_move(const Move& move, int ply,const Move& tt_move,bool depth_0,const Position& pos, ThreadLocalData* tls, const Move& previous_move) {
@@ -143,10 +126,11 @@ void score_moves(const MoveList& moves, int* scores,
 
 void pick_next_staged(MoveList& moves, int* scores, int start, const Position& pos) {
     while (true) {
-        int best = start;
+        int key = 256 * scores[start]+255-start;
         for (int i = start + 1; i < static_cast<int>(moves.size()); ++i) {
-            if (scores[i] > scores[best]) best = i;
+            key = std::max(key, 256 * scores[i]+255 - i);
         }
+        int best = 255 - key & 255;
 
         const Move& candidate = moves[best];
         const bool untested_capture = candidate.piece_captured != PieceType::None &&

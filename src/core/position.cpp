@@ -140,8 +140,7 @@ EvaluationResult Position::calculate_positional_score() const noexcept {
             while (bitboard) {
                 int square = pop_lsb(bitboard);
 
-                score.mg_score += get_mg_pos_score(color, piece, square);
-                score.eg_score += get_eg_pos_score(color, piece, square);
+                score += get_pos_score(color, piece, square);
             }
 
         }
@@ -208,14 +207,11 @@ void Position::update_material_score(const Move& move) {
 void Position::update_positional_score(const Move& move) {
     PieceType piece_moved = move.piece_moved;
     PieceType piece_reached = move.promotion_piece == PieceType::None ? move.piece_moved : move.promotion_piece;
-    positional_score.mg_score -= get_mg_pos_score(move.move_color, piece_moved, move.from_square);
-    positional_score.mg_score += get_mg_pos_score(move.move_color, piece_reached, move.to_square);
+    positional_score -= get_pos_score(move.move_color, piece_moved, move.from_square);
+    positional_score += get_pos_score(move.move_color, piece_reached, move.to_square);
 
-    positional_score.eg_score -= get_eg_pos_score(move.move_color, piece_moved, move.from_square);
-    positional_score.eg_score += get_eg_pos_score(move.move_color, piece_reached, move.to_square);
     if (move.piece_captured != PieceType::None) {
-        positional_score.mg_score -= get_mg_pos_score(move.get_capture_color(), move.piece_captured, move.get_capture_square());
-        positional_score.eg_score -= get_eg_pos_score(move.get_capture_color(), move.piece_captured, move.get_capture_square());
+        positional_score -= get_pos_score(move.get_capture_color(), move.piece_captured, move.get_capture_square());
     }
     if (move.is_castle())
     {
@@ -223,12 +219,8 @@ void Position::update_positional_score(const Move& move) {
         int old_rook_square = king_side ? move.to_square + 1 : move.to_square - 2;
         int new_rook_square = king_side ? move.to_square - 1 : move.to_square + 1;
 
-        positional_score.mg_score -= get_mg_pos_score(move.move_color, PieceType::Rook, old_rook_square);
-        positional_score.mg_score += get_mg_pos_score(move.move_color, PieceType::Rook, new_rook_square);
-
-
-        positional_score.eg_score -= get_eg_pos_score(move.move_color, PieceType::Rook, old_rook_square);
-        positional_score.eg_score += get_eg_pos_score(move.move_color, PieceType::Rook, new_rook_square);
+        positional_score -= get_pos_score(move.move_color, PieceType::Rook, old_rook_square);
+        positional_score += get_pos_score(move.move_color, PieceType::Rook, new_rook_square);
 
     }
 

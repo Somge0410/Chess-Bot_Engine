@@ -128,6 +128,7 @@ struct alignas(8) Move{
     }
 
 };
+static_assert(sizeof(Move) == 8);
 inline Move recover_move_from_int(uint16_t m_int) {
     if (m_int == 1u << 15) return Move();
     int from_square = m_int & 0x3F;
