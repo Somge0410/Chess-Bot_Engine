@@ -70,7 +70,7 @@ int Engine::quiescence_search(Position& pos, int alpha, int beta, int search_ply
 #if ENABLE_QSEARCH_DIAGNOSTICS
         increment_diagnostic(tls, SearchDiagCounter::QSoftCapStaticReturns);
 #endif
-        const int score = evaluate(pos, nullptr, &tls->get_pawn_table());
+        const int score = tls->cached_eval(pos);
         return pos.is_white_to_move() ? score : -score;
 	}
     if (qply >=max_qply_index) {
@@ -83,7 +83,7 @@ int Engine::quiescence_search(Position& pos, int alpha, int beta, int search_ply
 #if ENABLE_QSEARCH_DIAGNOSTICS
             increment_diagnostic(tls, SearchDiagCounter::QHardCapStaticReturns);
 #endif
-            const int score = evaluate(pos, nullptr, &tls->get_pawn_table());
+			const int score = tls->cached_eval(pos);
             return pos.is_white_to_move() ? score : -score;
         }
         else {
@@ -105,7 +105,7 @@ int Engine::quiescence_search(Position& pos, int alpha, int beta, int search_ply
         }
     }
     else {
-        int stand_pat = evaluate(pos, nullptr, &tls->get_pawn_table());
+        int stand_pat = tls->cached_eval(pos);
         if (!pos.is_white_to_move()) stand_pat = -stand_pat;
         if (stand_pat >= beta) {
 #if ENABLE_QSEARCH_DIAGNOSTICS
@@ -201,4 +201,15 @@ int Engine::quiescence_search(Position& pos, int alpha, int beta, int search_ply
 #endif
 
     return best_score;
+}
+int ThreadLocalData::cached_eval(const Position& pos) {
+    const uint64_t key = pos.get_hash();
+    uint64_t& slot = eval_cache[key & (EVAL_CACHE_SIZE - 1)];   // das Fach
+
+    if (((slot ^ key) >> 16) == 0)                              // richtiger Zettel?
+        return static_cast<int16_t>(slot & 0xFFFF);             // Wert ablesen
+
+    const int score = evaluate(pos, nullptr, &get_pawn_table()); // selbst rechnen
+    slot = (key & ~uint64_t{ 0xFFFF }) | static_cast<uint16_t>(score); // neuer Zettel
+    return score;
 }

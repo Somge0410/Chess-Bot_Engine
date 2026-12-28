@@ -85,7 +85,8 @@ void SearchThreadPool::worker_loop(int thread_id, uint64_t initial_job_id) {
     uint64_t seen_job = initial_job_id;
     Move local_best;
     int local_score = 0;
-    ThreadLocalData tls_data;
+    auto storage = std::make_unique<ThreadLocalData>();
+    ThreadLocalData& tls_data = *storage;
     std::unique_ptr<PawnTable> pawn_table;
 
     while (true) {
