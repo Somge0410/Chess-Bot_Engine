@@ -39,7 +39,6 @@ public:
 	void undo_null_move(Square en_passant_square);
 	Color get_color_on_square(Square square) const;
 	Bitboard get_attacks_for_color_piece(Color color, PieceType piece_type) const;
-	Bitboard get_attacks_for_color(Color color) const;
 	const Bitboard get_pieces(Color color, PieceType piece_type) const {
 		return pieces(color,piece_type);
 	}

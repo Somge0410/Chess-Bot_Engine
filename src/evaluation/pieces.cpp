@@ -10,19 +10,21 @@
 
 template<bool isTracing>
 void eval_mobility(EvaluationResult& score, const EvalContext& ctx, Trace* trace) {
+	// Both colors first: get_attacks also fills ctx.piece_attacks_from for its pieces.
+	const Bitboard white_attacks = ctx.get_attacks(Color::White);
+	const Bitboard black_attacks = ctx.get_attacks(Color::Black);
+	// Squares that count: not attacked by the enemy and not occupied by an own piece.
+	const Bitboard area[2] = {
+		~black_attacks & ~ctx.get_color_pieces(Color::White),
+		~white_attacks & ~ctx.get_color_pieces(Color::Black),
+	};
 	for (PieceType pt : {PieceType::Knight, PieceType::Bishop, PieceType::Rook, PieceType::Queen}) {
 		int mob_count = 0;
 		for (int color = 0; color < 2; color++) {
-			int ecolor = color == 0 ? 1 : 0;
-			uint64_t enemy_attacks = ctx.get_attacks(static_cast<Color>(ecolor));
-			uint64_t pieces = ctx.get_pieces(color, pt);
-			while (pieces) {
-				int sq = lsb(pieces);
-				if (color == 0)
-					mob_count += popcount(piece_attacks(to_square(sq), Color::Black, ctx.get_all_pieces(), pt) & ~ctx.get_color_pieces(color) & ~enemy_attacks);
-				else
-					mob_count -= popcount(piece_attacks(to_square(sq), Color::White, ctx.get_all_pieces(), pt) & ~ctx.get_color_pieces(color) & ~enemy_attacks);
-				pieces &= pieces - 1;
+			const int sign = color == 0 ? 1 : -1;
+			for (Bitboard bb = ctx.get_pieces(color, pt); bb;) {
+				const Square square = pop_lsb(bb);
+				mob_count += sign * popcount(ctx.piece_attacks_from[square] & area[color]);
 			}
 		}
 		addTerm<isTracing>(score, static_cast<EvalParam>(EvalParam::MOBILITY_START + to_int(pt) - 1), mob_count, trace);

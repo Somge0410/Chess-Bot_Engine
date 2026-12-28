@@ -471,17 +471,6 @@ Bitboard Position::get_attacks_for_color_piece(Color color, PieceType piece_type
 	}
    return attacks;
 }
-Bitboard Position::get_attacks_for_color(Color color) const {
-    // One loop per piece kind, without the per-piece switch in piece_attacks.
-    // Queens go through both the bishop and the rook loop.
-    Bitboard attacks = pawn_attacks(pieces(color, PieceType::Pawn), color);
-    for (Bitboard bb = pieces(color, PieceType::Knight); bb;) attacks |= knight_attacks(pop_lsb(bb));
-    const Bitboard queens = pieces(color, PieceType::Queen);
-    for (Bitboard bb = pieces(color, PieceType::Bishop) | queens; bb;) attacks |= bishop_attacks(pop_lsb(bb), all_pieces);
-    for (Bitboard bb = pieces(color, PieceType::Rook) | queens; bb;) attacks |= rook_attacks(pop_lsb(bb), all_pieces);
-    for (Bitboard bb = pieces(color, PieceType::King); bb;) attacks |= king_attacks(pop_lsb(bb));
-    return attacks;
-}
 bool Position::is_square_attacked(Square square, Color attacker_color) const {
     for(PieceType piece : {PieceType::Pawn, PieceType::Knight, PieceType::Bishop, PieceType::Rook, PieceType::Queen, PieceType::King}) {
         if(pieces(attacker_color, piece) & piece_attacks(square, flip_color(attacker_color), all_pieces, piece)) {
