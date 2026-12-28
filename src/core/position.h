@@ -40,7 +40,7 @@ public:
 	Color get_color_on_square(Square square) const;
 	Bitboard get_attacks_for_color_piece(Color color, PieceType piece_type) const;
 	Bitboard get_attacks_for_color(Color color) const;
-	const Bitboard& get_pieces(Color color, PieceType piece_type) const {
+	const Bitboard get_pieces(Color color, PieceType piece_type) const {
 		return pieces(color,piece_type);
 	}
 	Bitboard get_color_pieces(Color color) const {
