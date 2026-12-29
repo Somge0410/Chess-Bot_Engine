@@ -35,8 +35,6 @@ private:
     static PieceType calculate_CheckInfo(const Position& pos, CheckInfo& check_info, const Bitboard& checkers,bool with_remedy);
     static void calculate_pinned_pieces(const Position& pos, CheckInfo& check_info);
 	static void calculate_discovered_check(const Position& pos, CheckInfo& check_info);
-	static void rook_checking_squares(const Position& pos, CheckInfo& check_info);
-	static void bishop_checking_squares(const Position& pos, CheckInfo& check_info);
 	static void knight_checking_squares(const Position& pos, CheckInfo& check_info);
 	static void pawn_checking_squares(const Position& pos, CheckInfo& check_info);
 	static PieceType remedy_mask_for_check(const Position& pos, CheckInfo& check_info, const Bitboard& checkers);

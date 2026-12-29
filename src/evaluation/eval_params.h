@@ -129,44 +129,9 @@ inline EvaluationResult get_piece_values(const Color& color, const PieceType& pi
 	}
 	else return { 0,0 };
 }
-
-inline int get_mg_pos_score(const Color& color, const PieceType& piece, const int& square) {
-	if (color == Color::White) {
-		if (piece == PieceType::Pawn) return EvalWeights[PAWN_PST_START + square].mg_score;
-		else if (piece == PieceType::Knight) return EvalWeights[KNIGHT_PST_START + square].mg_score;
-		else if (piece == PieceType::Bishop) return EvalWeights[BISHOP_PST_START + square].mg_score;
-		else if (piece == PieceType::Rook) return EvalWeights[ROOK_PST_START + square].mg_score;
-		else if (piece == PieceType::Queen) return EvalWeights[QUEEN_PST_START + square].mg_score;
-		else if (piece == PieceType::King) return EvalWeights[KING_PST_START + square].mg_score;
-		else return 0;
-	}
-	else {
-		if (piece == PieceType::Pawn) return -EvalWeights[PAWN_PST_START + flip_square(square)].mg_score;
-		else if (piece == PieceType::Knight) return -EvalWeights[KNIGHT_PST_START + flip_square(square)].mg_score;
-		else if (piece == PieceType::Bishop) return -EvalWeights[BISHOP_PST_START + flip_square(square)].mg_score;
-		else if (piece == PieceType::Rook) return -EvalWeights[ROOK_PST_START + flip_square(square)].mg_score;
-		else if (piece == PieceType::Queen) return -EvalWeights[QUEEN_PST_START + flip_square(square)].mg_score;
-		else if (piece == PieceType::King) return -EvalWeights[KING_PST_START + flip_square(square)].mg_score;
-		else return 0;
-	}
-}
-inline int get_eg_pos_score(const Color& color, const PieceType& piece, const int& square) {
-	if (color == Color::White) {
-		if (piece == PieceType::Pawn) return EvalWeights[PAWN_PST_START + square].eg_score;
-		else if (piece == PieceType::Knight) return EvalWeights[KNIGHT_PST_START + square].eg_score;
-		else if (piece == PieceType::Bishop) return EvalWeights[BISHOP_PST_START + square].eg_score;
-		else if (piece == PieceType::Rook) return EvalWeights[ROOK_PST_START + square].eg_score;
-		else if (piece == PieceType::Queen) return EvalWeights[QUEEN_PST_START + square].eg_score;
-		else if (piece == PieceType::King) return EvalWeights[KING_PST_START + square].eg_score;
-		else return 0;
-	}
-	else {
-		if (piece == PieceType::Pawn) return -EvalWeights[PAWN_PST_START + flip_square(square)].eg_score;
-		else if (piece == PieceType::Knight) return -EvalWeights[KNIGHT_PST_START + flip_square(square)].eg_score;
-		else if (piece == PieceType::Bishop) return -EvalWeights[BISHOP_PST_START + flip_square(square)].eg_score;
-		else if (piece == PieceType::Rook) return -EvalWeights[ROOK_PST_START + flip_square(square)].eg_score;
-		else if (piece == PieceType::Queen) return -EvalWeights[QUEEN_PST_START + flip_square(square)].eg_score;
-		else if (piece == PieceType::King) return -EvalWeights[KING_PST_START + flip_square(square)].eg_score;
-		else return 0;
-	}
+constexpr int piece_param_start[] = {EvalParam::PAWN_PST_START,EvalParam::KNIGHT_PST_START,EvalParam::BISHOP_PST_START, EvalParam::ROOK_PST_START,
+EvalParam::QUEEN_PST_START,EvalParam::KING_PST_START};
+inline EvaluationResult get_pos_score(const Color& color, const PieceType& pice, const int& square) {
+	if (pice == PieceType::None) return {0,0};
+	return color == Color::White ? EvalWeights[piece_param_start[to_int(pice)] + square] : EvalWeights[piece_param_start[to_int(pice)] + flip_square(square)] * -1;
 }

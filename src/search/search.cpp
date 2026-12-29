@@ -171,7 +171,8 @@ SearchResult Engine::negamax(Position& pos, int depth, int alpha, int beta, int 
     if (nmp_candidate) increment_diagnostic(tls, SearchDiagCounter::NmpCandidates);
 #endif
     if (!king_is_in_check && ((depth <= REVERSE_FUTILITY_MAX_DEPTH && !is_pv_node) || nmp_candidate)) {
-        static_eval = evaluate(pos, nullptr, &tls->get_pawn_table());
+
+        static_eval = tls->cached_eval(pos);
         if (!pos.is_white_to_move()) static_eval = -static_eval;
     }
     if (!king_is_in_check && depth <= REVERSE_FUTILITY_MAX_DEPTH && std::abs(beta) < MATE_THRESHOLD && !is_pv_node) {
@@ -236,7 +237,7 @@ SearchResult Engine::negamax(Position& pos, int depth, int alpha, int beta, int 
         if (static_eval != -MATE_SCORE)
             current_eval = static_eval;
         else {
-            current_eval = evaluate(pos, nullptr, &tls->get_pawn_table());
+			current_eval = tls->cached_eval(pos);
             if (!pos.is_white_to_move()) current_eval = -current_eval;
         }
     }
@@ -292,6 +293,7 @@ SearchResult Engine::negamax(Position& pos, int depth, int alpha, int beta, int 
 #endif
         moves_searched++;
         //Now make the move
+		tt.prefetch(pos.hash_after(move));
         pos.make_move(move);
 
 		//If in check, we should increase depth by 1
@@ -706,7 +708,9 @@ void Engine::iterative_deepening_new(int thread_id, bool is_master, Move& io_bes
 
             std::string best_uci = move_to_uci(best_move);
 
-            // Score: matt oder centipawns
+            // Score: matt oder centipawns. UCI wants both from the side to move's point of view,
+            // which is what best_score already is (negamax). GUIs and fastchess's resign
+            // adjudication rely on this.
             bool is_mate = std::abs(best_score) >= MATE_THRESHOLD;
             std::cout << "info depth " << current_depth;
             if (is_mate) {
@@ -715,7 +719,7 @@ void Engine::iterative_deepening_new(int thread_id, bool is_master, Move& io_bes
                     : -(MATE_SCORE + best_score + 1) / 2;
                 std::cout << " score mate " << mate_in;
             } else {
-                std::cout << " score cp " << (pos.get_turn() == Color::White ? best_score : -best_score);
+                std::cout << " score cp " << best_score;
             }
             std::cout << " time " << elapsed_ms
                       << " nodes " << total_nodes

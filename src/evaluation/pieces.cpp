@@ -10,19 +10,21 @@
 
 template<bool isTracing>
 void eval_mobility(EvaluationResult& score, const EvalContext& ctx, Trace* trace) {
+	// Both colors first: get_attacks also fills ctx.piece_attacks_from for its pieces.
+	const Bitboard white_attacks = ctx.get_attacks(Color::White);
+	const Bitboard black_attacks = ctx.get_attacks(Color::Black);
+	// Squares that count: not attacked by the enemy and not occupied by an own piece.
+	const Bitboard area[2] = {
+		~black_attacks & ~ctx.get_color_pieces(Color::White),
+		~white_attacks & ~ctx.get_color_pieces(Color::Black),
+	};
 	for (PieceType pt : {PieceType::Knight, PieceType::Bishop, PieceType::Rook, PieceType::Queen}) {
 		int mob_count = 0;
 		for (int color = 0; color < 2; color++) {
-			int ecolor = color == 0 ? 1 : 0;
-			uint64_t enemy_attacks = ctx.get_attacks(static_cast<Color>(ecolor));
-			uint64_t pieces = ctx.get_pieces(color, pt);
-			while (pieces) {
-				int sq = lsb(pieces);
-				if (color == 0)
-					mob_count += popcount(piece_attacks(to_square(sq), Color::Black, ctx.get_all_pieces(), pt) & ~ctx.get_color_pieces(color) & ~enemy_attacks);
-				else
-					mob_count -= popcount(piece_attacks(to_square(sq), Color::White, ctx.get_all_pieces(), pt) & ~ctx.get_color_pieces(color) & ~enemy_attacks);
-				pieces &= pieces - 1;
+			const int sign = color == 0 ? 1 : -1;
+			for (Bitboard bb = ctx.get_pieces(color, pt); bb;) {
+				const Square square = pop_lsb(bb);
+				mob_count += sign * popcount(ctx.piece_attacks_from[square] & area[color]);
 			}
 		}
 		addTerm<isTracing>(score, static_cast<EvalParam>(EvalParam::MOBILITY_START + to_int(pt) - 1), mob_count, trace);
@@ -35,11 +37,8 @@ void eval_rook_activity(EvaluationResult& score, const EvalContext& ctx, Trace* 
 	int connected_rooks = 0;
 	uint64_t no_white_pawns_files = 0;
 	uint64_t no_black_pawns_files = 0;
-	for (size_t file = 0; file < 8; file++) {
-		if (!ctx.does_color_have_pawns_on_file(file, Color::White)) no_white_pawns_files |= FILE_MASK[file];
-		if (!ctx.does_color_have_pawns_on_file(file, Color::Black)) no_black_pawns_files |= FILE_MASK[file];
-
-	}
+	no_white_pawns_files = 0x0101010101010101ULL* ctx.pawn_data->pawnless_files[0];
+	no_black_pawns_files = 0x0101010101010101ULL * ctx.pawn_data->pawnless_files[1];
 	semi_open_count += popcount(ctx.get_pieces(0, PieceType::Rook) & ~no_black_pawns_files & no_white_pawns_files) - popcount(ctx.get_pieces(1, PieceType::Rook) & ~no_white_pawns_files & no_black_pawns_files);
 	open_count += popcount(ctx.get_pieces(0, PieceType::Rook) & no_black_pawns_files & no_white_pawns_files) - popcount(ctx.get_pieces(1, PieceType::Rook) & no_white_pawns_files & no_black_pawns_files);
 
@@ -73,35 +72,20 @@ template<bool isTracing>
 void eval_bad_bishop(EvaluationResult& score, const EvalContext& ctx, Trace* trace) {
 	int blocked_penalty_count = 0;
 	int unblocked_penalty_count = 0;
+
 	for (int color = 0; color < 2; color++) {
-		uint64_t bishops = ctx.get_pieces(color, PieceType::Bishop);
-
-		while (bishops) {
-			int sq = lsb(bishops);
-			uint64_t bishop_color_mask = (bit64(sq) & LIGHT_SQUARES) != 0 ? LIGHT_SQUARES : DARK_SQUARES;
-
-
-			// Zähle blockierte eigene Bauern auf der gleichen Farbe
-			int blocked_pawns = 0;
-			uint64_t pawns_to_check = ctx.get_pieces(color, PieceType::Pawn) & bishop_color_mask;
-
-			while (pawns_to_check) {
-				int pawn_sq = lsb(pawns_to_check);
-				int forward_sq = (color == 0) ? pawn_sq + 8 : pawn_sq - 8;
-
-				// Prüfe ob Bauer blockiert ist
-				if (forward_sq >= 0 && forward_sq < 64 && (ctx.get_all_pieces() & (1ULL << forward_sq))) {
-					blocked_penalty_count += color == 0 ? 1 : -1;
-				}
-				else {
-					unblocked_penalty_count += color == 0 ? 1 : -1;
-				}
-
-				pawns_to_check &= pawns_to_check - 1;
-			}
-
-			bishops &= bishops - 1;
-		}
+		uint64_t dark_bishops = ctx.get_pieces(color, PieceType::Bishop) & DARK_SQUARES;
+		uint64_t light_bishops = ctx.get_pieces(color, PieceType::Bishop) & LIGHT_SQUARES;
+		uint64_t dark_pawns = ctx.get_pieces(color, PieceType::Pawn) & DARK_SQUARES;
+		uint64_t light_pawns = ctx.get_pieces(color, PieceType::Pawn) & LIGHT_SQUARES;
+		uint64_t shifted_dark_pawns = (color == 0) ? (dark_pawns << 8) : (dark_pawns >> 8);
+		uint64_t shifted_light_pawns = (color == 0) ? (light_pawns << 8) : (light_pawns >> 8);
+		int blocked_dark_pawns = popcount(shifted_dark_pawns & ctx.get_all_pieces());
+		int blocked_light_pawns = popcount(shifted_light_pawns & ctx.get_all_pieces());
+		int unblocked_dark_pawns = popcount(dark_pawns) - blocked_dark_pawns;
+		int unblocked_light_pawns = popcount(light_pawns) - blocked_light_pawns;
+		blocked_penalty_count += (blocked_dark_pawns * popcount(dark_bishops) + blocked_light_pawns * popcount(light_bishops)) * (color == 0 ? 1 : -1);
+		unblocked_penalty_count += (unblocked_dark_pawns * popcount(dark_bishops) + unblocked_light_pawns * popcount(light_bishops)) * (color == 0 ? 1 : -1);
 	}
 	addTerm<isTracing>(score, EvalParam::BAD_BISHOP_BLOCKED, blocked_penalty_count, trace);
 	addTerm<isTracing>(score, EvalParam::BAD_BISHOP_UNBLOCKED, unblocked_penalty_count, trace);

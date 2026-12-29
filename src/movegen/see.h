@@ -15,12 +15,14 @@ static inline bool find_least_see_attacker(
     const PieceBoards& pieces
 ) {
     for(PieceType piece: {PieceType::Pawn, PieceType::Knight, PieceType::Bishop, PieceType::Rook, PieceType::Queen, PieceType::King}) {
+        const Bitboard pieces_mask = pieces(side, piece) & occupancy;
+        if (!pieces_mask) continue;
         const Bitboard attack_mask = piece == PieceType::Pawn
             ? pawn_attacks(to_square(to_sq), flip_color(side))
             : piece_attacks(to_square(to_sq), side, occupancy, piece);
 
         Bitboard attackers =
-            attack_mask & pieces(side, piece) & occupancy;
+            attack_mask & pieces_mask;
         if (attackers) {
             out_piece_type = piece;
             out_from_sq = lsb(attackers);
@@ -30,7 +32,13 @@ static inline bool find_least_see_attacker(
 
     return false;
 }
-
+static int move_gain(const Move& move) {
+    int gain=PIECE_VALUES[to_int(move.piece_captured)];
+    if (move.promotion_piece != PieceType::None) {
+        gain += PIECE_VALUES[to_int(move.promotion_piece)] - PIECE_VALUES[to_int(move.piece_moved)];
+    }
+    return gain;
+}
 static int see_capture_impl(
     const Position& pos,
     int from_sq,
@@ -38,7 +46,8 @@ static int see_capture_impl(
     int capture_sq,
     Color stm,
     PieceType capturedPT,
-    PieceType resultingPT
+    PieceType resultingPT,
+    int move_gain
 ) {
     const auto& pieces = pos.get_pieces_table();
     uint64_t occ = pos.get_all_pieces();
@@ -51,7 +60,7 @@ static int see_capture_impl(
     int gain[32];
     int d = 0;
 
-    gain[0] = PIECE_VALUES[to_int(capturedPT)];
+    gain[0] = move_gain;
     int victimValue = PIECE_VALUES[to_int(resultingPT)];
 
     Color side = flip_color(stm);
@@ -83,7 +92,8 @@ static int see_capture(
     int to_sq,
     Color stm,
     PieceType movingPT,
-    PieceType capturedPT
+    PieceType capturedPT,
+    int gain
 ) {
     return see_capture_impl(
         pos,
@@ -92,7 +102,8 @@ static int see_capture(
         to_sq,
         stm,
         capturedPT,
-        movingPT
+        movingPT,
+        gain
     );
 }
 
@@ -108,7 +119,8 @@ static int see_move(
         move.get_capture_square(),
         move.move_color,
         move.piece_captured,
-        move.get_piece_reached()
+        move.get_piece_reached(),
+        move_gain(move)
     );
 }
 
@@ -128,7 +140,7 @@ static bool see_capture_ge(
     if (PIECE_VALUES[to_int(movingPT)] <= captured_value - threshold) {
         return true;
     }
-    return see_capture(pos, from_sq, to_sq, stm, movingPT, capturedPT) >= threshold;
+    return see_capture(pos, from_sq, to_sq, stm, movingPT, capturedPT,captured_value) >= threshold;
 }
 
 static bool see_move_ge(
@@ -139,11 +151,11 @@ static bool see_move_ge(
     if (move.piece_moved == PieceType::King) {
         return threshold <= 0;
     }
-    const int captured_value = PIECE_VALUES[to_int(move.piece_captured)];
-    if (captured_value < threshold) {
+    const int gain = move_gain(move);
+    if (gain < threshold) {
         return false;
     }
-    if (PIECE_VALUES[to_int(move.piece_moved)] <= captured_value - threshold) {
+    if (PIECE_VALUES[to_int(move.get_piece_reached())] <= gain - threshold) {
         return true;
     }
     return see_move(pos, move) >= threshold;

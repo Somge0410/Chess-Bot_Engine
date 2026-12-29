@@ -217,42 +217,23 @@ void eval_backward(EvaluationResult& score, EvalContext& ctx, Trace* trace) {
 	int blocked_backward_count = 0;
 	int forwad_controlled_backward_count = 0;
 	int free_to_advance_backward_count = 0;
-	for (size_t color = 0; color < 2; color++) {
-		int ecolor = color == 0 ? 1 : 0;
-		uint64_t pawns = ctx.pos.get_pieces(static_cast<Color>(color), PieceType::Pawn)
-			& ~ctx.pawn_data->passed_pawns[color] & ~ctx.pawn_data->isolated[color];
-
-		while (pawns)
-		{
-			int pawn_square = lsb(pawns);
-			int file_index = pawn_square % 8;
-			int forward_square = color == to_int(Color::White) ? pawn_square + 8 : pawn_square - 8;
-
-			if (forward_square >= 0 && forward_square < 64) {
-				uint64_t forward_mask = bit64(forward_square);
-				uint64_t adjacent_backwards = PAWN_ATTACKS[ecolor][pawn_square];
-				bool has_adjacent_support = (ctx.pos.get_pieces(static_cast<Color>(color), PieceType::Pawn) & adjacent_backwards) != 0;
-				bool forward_blocked = (ctx.pos.get_all_pieces() & forward_mask) != 0;
-				if (!has_adjacent_support) {
-					if (forward_blocked) {
-						ctx.backward[color] |= (1ULL << pawn_square);
-						blocked_backward_count += color == 0 ? 1 : -1;
-					}
-					else if ((PAWN_ATTACKS[color][forward_square] & ctx.pos.get_pieces(static_cast<Color>(ecolor), PieceType::Pawn)) != 0)
-					{
-						ctx.backward[color] |= (1ULL << pawn_square);
-						forwad_controlled_backward_count += color == 0 ? 1 : -1;
-
-					}
-					else {
-						free_to_advance_backward_count += color == 0 ? 1 : -1;
-					}
-				}
-
-			}
-			pawns &= pawns - 1;
-		}
-
+	for(size_t color=0; color<2; color++) {
+		ctx.backward[color] = 0;
+		int ecolor = color == 0 ? 1 : 0; 
+		uint64_t own_pawns = ctx.pos.get_pieces(static_cast<Color>(color), PieceType::Pawn);
+		uint64_t pawns = own_pawns & ~ctx.pawn_data->passed_pawns[color] & ~ctx.pawn_data->isolated[color];
+		uint64_t backward_pawns = pawns & ~pawn_attacks(own_pawns, static_cast<Color>(color));
+		uint64_t shifted_backward_pawns = (color == to_int(Color::White) ? backward_pawns << 8 : backward_pawns >> 8);
+		uint64_t shifted_backward_pawns_occ = shifted_backward_pawns& ctx.pos.get_all_pieces();
+		uint64_t blocked_backwards_pawns = backward_pawns & (color==to_int(Color::White) ? shifted_backward_pawns_occ >> 8 : shifted_backward_pawns_occ << 8);
+		uint64_t unblocked_backwards_pawns = backward_pawns & ~blocked_backwards_pawns;
+		uint64_t shifted_backwards_controlled = shifted_backward_pawns & pawn_attacks(ctx.get_pieces(static_cast<Color>(ecolor), PieceType::Pawn), static_cast<Color>(ecolor));
+		uint64_t forward_controlled_backwards_pawns = unblocked_backwards_pawns & (color == to_int(Color::White) ? shifted_backwards_controlled >> 8 : shifted_backwards_controlled << 8);
+		uint64_t free_to_advance_backwards_pawns = unblocked_backwards_pawns & ~forward_controlled_backwards_pawns;
+		ctx.backward[color] = blocked_backwards_pawns| forward_controlled_backwards_pawns;
+		blocked_backward_count += popcount(blocked_backwards_pawns) * (color == 0 ? 1 : -1);
+		forwad_controlled_backward_count += popcount(forward_controlled_backwards_pawns) * (color == 0 ? 1 : -1);
+		free_to_advance_backward_count += popcount(free_to_advance_backwards_pawns) * (color == 0 ? 1 : -1);
 	}
 	addTerm<isTracing>(score, EvalParam::FORWARD_BLOCKED_BACKWARD, blocked_backward_count, trace);
 	addTerm<isTracing>(score, EvalParam::FORWARD_CONTROLLED_BACKWARD, forwad_controlled_backward_count, trace);

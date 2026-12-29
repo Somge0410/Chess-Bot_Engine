@@ -140,8 +140,7 @@ EvaluationResult Position::calculate_positional_score() const noexcept {
             while (bitboard) {
                 int square = pop_lsb(bitboard);
 
-                score.mg_score += get_mg_pos_score(color, piece, square);
-                score.eg_score += get_eg_pos_score(color, piece, square);
+                score += get_pos_score(color, piece, square);
             }
 
         }
@@ -208,14 +207,11 @@ void Position::update_material_score(const Move& move) {
 void Position::update_positional_score(const Move& move) {
     PieceType piece_moved = move.piece_moved;
     PieceType piece_reached = move.promotion_piece == PieceType::None ? move.piece_moved : move.promotion_piece;
-    positional_score.mg_score -= get_mg_pos_score(move.move_color, piece_moved, move.from_square);
-    positional_score.mg_score += get_mg_pos_score(move.move_color, piece_reached, move.to_square);
+    positional_score -= get_pos_score(move.move_color, piece_moved, move.from_square);
+    positional_score += get_pos_score(move.move_color, piece_reached, move.to_square);
 
-    positional_score.eg_score -= get_eg_pos_score(move.move_color, piece_moved, move.from_square);
-    positional_score.eg_score += get_eg_pos_score(move.move_color, piece_reached, move.to_square);
     if (move.piece_captured != PieceType::None) {
-        positional_score.mg_score -= get_mg_pos_score(move.get_capture_color(), move.piece_captured, move.get_capture_square());
-        positional_score.eg_score -= get_eg_pos_score(move.get_capture_color(), move.piece_captured, move.get_capture_square());
+        positional_score -= get_pos_score(move.get_capture_color(), move.piece_captured, move.get_capture_square());
     }
     if (move.is_castle())
     {
@@ -223,12 +219,8 @@ void Position::update_positional_score(const Move& move) {
         int old_rook_square = king_side ? move.to_square + 1 : move.to_square - 2;
         int new_rook_square = king_side ? move.to_square - 1 : move.to_square + 1;
 
-        positional_score.mg_score -= get_mg_pos_score(move.move_color, PieceType::Rook, old_rook_square);
-        positional_score.mg_score += get_mg_pos_score(move.move_color, PieceType::Rook, new_rook_square);
-
-
-        positional_score.eg_score -= get_eg_pos_score(move.move_color, PieceType::Rook, old_rook_square);
-        positional_score.eg_score += get_eg_pos_score(move.move_color, PieceType::Rook, new_rook_square);
+        positional_score -= get_pos_score(move.move_color, PieceType::Rook, old_rook_square);
+        positional_score += get_pos_score(move.move_color, PieceType::Rook, new_rook_square);
 
     }
 
@@ -479,13 +471,6 @@ Bitboard Position::get_attacks_for_color_piece(Color color, PieceType piece_type
 	}
    return attacks;
 }
-Bitboard Position::get_attacks_for_color(Color color) const {
-    Bitboard attacks = 0;
-    for(PieceType piece : {PieceType::Pawn, PieceType::Knight, PieceType::Bishop, PieceType::Rook, PieceType::Queen, PieceType::King}) {
-        attacks |= get_attacks_for_color_piece(color, piece);
-    }
-    return attacks;
-}
 bool Position::is_square_attacked(Square square, Color attacker_color) const {
     for(PieceType piece : {PieceType::Pawn, PieceType::Knight, PieceType::Bishop, PieceType::Rook, PieceType::Queen, PieceType::King}) {
         if(pieces(attacker_color, piece) & piece_attacks(square, flip_color(attacker_color), all_pieces, piece)) {
@@ -663,4 +648,75 @@ char Position::get_char_on_square(Square square) const {
     }
     return c;
 
+}
+uint64_t Position::hash_after(const Move& move) const {
+	uint64_t hash_after = zobrist_hash;
+	hash_after ^= Zobrist::black_to_move_key;
+    PieceType piece_reached = move.promotion_piece == PieceType::None ? move.piece_moved : move.promotion_piece;
+    int move_color_index = color_index(move.move_color);
+    hash_after ^= Zobrist::piece_keys[move_color_index][piece_index(move.piece_moved)][square_index(move.from_square)];
+    hash_after ^= Zobrist::piece_keys[move_color_index][piece_index(piece_reached)][square_index(move.to_square)];
+
+
+    if (move.piece_captured != PieceType::None)
+    {
+        int other_color = color_index(move.get_capture_color());
+        Square capture_square = move.is_en_passant() ? (move.move_color == Color::White ? move.to_square - 8 : move.to_square + 8) : move.to_square;
+        hash_after ^= Zobrist::piece_keys[other_color][piece_index(move.piece_captured)][square_index(capture_square)];
+    }
+    if (move.is_castle())
+    {
+        bool king_side = move.to_square > move.from_square;
+        int rook = piece_index(PieceType::Rook);
+        Square old_rook_square = king_side ? move.to_square + 1 : move.to_square - 2;
+        Square new_rook_square = king_side ? move.to_square - 1 : move.to_square + 1;
+        hash_after ^= Zobrist::piece_keys[move_color_index][rook][square_index(old_rook_square)];
+        hash_after ^= Zobrist::piece_keys[move_color_index][rook][square_index(new_rook_square)];
+    }
+
+    hash_after ^= Zobrist::castling_keys[castling_rights]; // Remove old rights from hash
+	CastlingRights new_castling_rights = castling_rights;
+    // if King moves
+    if (move.piece_moved == PieceType::King)
+    {
+        if (move.move_color == Color::White)
+        {
+            new_castling_rights &= ~CastlingRights::WhiteKingside;
+            new_castling_rights &= ~CastlingRights::WhiteQueenside;
+        }
+        else
+        {
+            new_castling_rights &= ~CastlingRights::BlackKingside;
+            new_castling_rights &= ~CastlingRights::BlackQueenside;
+        }
+
+
+    }
+    // 2. If a rook moves FROM its starting square, remove that one right
+    if (move.from_square == 7)  new_castling_rights &= ~CastlingRights::WhiteKingside;
+    if (move.from_square == 0)  new_castling_rights &= ~CastlingRights::WhiteQueenside;
+    if (move.from_square == 63) new_castling_rights &= ~CastlingRights::BlackKingside;
+    if (move.from_square == 56) new_castling_rights &= ~CastlingRights::BlackQueenside;
+
+    // 3. If an enemy rook is captured ON its starting square, remove that right
+    if (move.to_square == 7)   new_castling_rights &= ~CastlingRights::WhiteKingside;
+    if (move.to_square == 0)   new_castling_rights &= ~CastlingRights::WhiteQueenside;
+    if (move.to_square == 63)  new_castling_rights &= ~CastlingRights::BlackKingside;
+    if (move.to_square == 56)  new_castling_rights &= ~CastlingRights::BlackQueenside;
+
+
+    hash_after ^= Zobrist::castling_keys[new_castling_rights]; // Add new rights to hashs
+    if (en_passant_square != Square::NO_SQUARE) {
+        hash_after ^= Zobrist::en_passant_keys[get_file(en_passant_square)];
+    }
+	Square new_ep = Square::NO_SQUARE;
+    if (move.is_double_pawn_move())
+    {
+        new_ep = move.move_color == Color::White ? move.to_square - 8 : move.to_square + 8;
+    }
+    if (new_ep != Square::NO_SQUARE) {
+        //In Fute maybe only do if there is a pawn that could take en passant.
+        hash_after ^= Zobrist::en_passant_keys[get_file(new_ep)];
+    }
+	return hash_after;
 }

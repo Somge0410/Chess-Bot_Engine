@@ -52,13 +52,12 @@ inline Bitboard piece_attacks(Square from, Color attacker_color, Bitboard occupi
 	}
 }
 
-inline Bitboard pawn_attacks(Bitboard pawns,Color color) {
-	Bitboard attacks = 0ULL;
-	while (pawns) {
-		Square from = pop_lsb(pawns);
-		attacks |= pawn_attacks(from, color);
-	}
-	return attacks;
+inline Bitboard pawn_attacks(Bitboard pawns, Color color) {
+	// Shifting the whole pawn set gives the same squares as OR-ing PAWN_ATTACKS
+	// for every pawn, without a loop. The file masks stop wrap-around at the edges.
+	if (color == Color::White)
+		return ((pawns & NOT_FILE_A) << 7) | ((pawns & NOT_FILE_H) << 9);
+	return ((pawns & NOT_FILE_H) >> 7) | ((pawns & NOT_FILE_A) >> 9);
 }
 inline Bitboard pawn_single_pushes(Bitboard pawns, Color color) {
 	Bitboard pushes = 0ULL;

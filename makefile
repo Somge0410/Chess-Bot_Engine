@@ -14,18 +14,28 @@ endif
 
 CXX ?= g++
 
+CONFIGURE = cmake -S . -B $(BUILD_DIR) -G "Unix Makefiles" \
+	-DCMAKE_BUILD_TYPE=Release \
+	-DBUILD_TESTING=OFF \
+	-DENABLE_QSEARCH_DIAGNOSTICS=OFF \
+	-DENABLE_SPSA_TUNING=OFF \
+	-DCMAKE_CXX_COMPILER=$(CXX)
+COMPILE = cmake --build $(BUILD_DIR) --target $(TARGET) --parallel "$(BUILD_JOBS)"
+
 .PHONY: all clean
+
+# Profile-guided build. The training run is "bench", so the profile comes from the
+# positions in bench_defaults (src/tools/Default_positions.h). Do not delete BUILD_DIR
+# between the two builds: the profile is stored there.
 
 all:
 	@echo "OpenBench requested EXE=$(EXE)"
 	rm -rf $(BUILD_DIR)
-	cmake -S . -B $(BUILD_DIR) -G "Unix Makefiles" \
-		-DCMAKE_BUILD_TYPE=Release \
-		-DBUILD_TESTING=OFF \
-		-DENABLE_QSEARCH_DIAGNOSTICS=OFF \
-		-DENABLE_SPSA_TUNING=OFF \
-		-DCMAKE_CXX_COMPILER=$(CXX)
-	cmake --build $(BUILD_DIR) --target $(TARGET) --parallel "$(BUILD_JOBS)"
+	$(CONFIGURE) -DPGO=GENERATE
+	$(COMPILE)
+	$(BUILD_DIR)/$(TARGET) bench > /dev/null
+	$(CONFIGURE) -DPGO=USE
+	$(COMPILE)
 	cmake -E copy $(BUILD_DIR)/$(TARGET) $(EXE)
 
 clean:

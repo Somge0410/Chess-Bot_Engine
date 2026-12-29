@@ -28,10 +28,15 @@ struct SearchResult {
     Move best_move;
     bool is_tempered=false;
 };
+class Position;
 struct ThreadLocalData {
     static constexpr uint32_t TIME_CHECK_INTERVAL = 1024;
     static constexpr int QSEARCH_PLY_CAPACITY = 25;
+    static constexpr int EVAL_CACHE_SIZE = 1ULL << 14;
 
+    uint64_t eval_cache[EVAL_CACHE_SIZE] = {};
+    int cached_eval(const Position& pos);
+        
     void clear_counters() {
         nodes = 0;
         qnodes = 0;

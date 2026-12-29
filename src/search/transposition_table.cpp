@@ -290,7 +290,7 @@ void TranspositionTable::resize(size_t tt_size_mb) {
     size_t clusters = bytes / sizeof(TTCluster);
     if (clusters == 0) clusters = 1;
     clusters = std::bit_floor(clusters);
-    clusters_.clear();
+    std::vector<TTCluster>().swap(clusters_); // free the old table; clear() keeps its capacity
     clusters_.resize(clusters);
 }
 

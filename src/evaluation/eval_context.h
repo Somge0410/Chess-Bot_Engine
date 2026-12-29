@@ -4,12 +4,16 @@
 #include "bitboard.h"
 #include "types.h"
 #include "pawn_table.h"
+#include "attacks.h"
 struct EvalContext {
 	const Position& pos;
 	PawnData* pawn_data;
 	Bitboard backward[2];
 	mutable uint64_t attacks[2];
 	mutable uint8_t attacks_initialized;
+	// What the knight, bishop, rook or queen on a square attacks. Only valid for a color
+	// after get_attacks(color), and deliberately not initialized to save time.
+	mutable Bitboard piece_attacks_from[64];
 
 	EvalContext(const Position& b, PawnData& data)
 		: pos(b),
@@ -54,7 +58,30 @@ struct EvalContext {
 		const int color_index = to_int(color);
 		const uint8_t initialized_bit = bit8(color_index);
 		if ((attacks_initialized & initialized_bit) == 0) {
-			attacks[color_index] = pos.get_attacks_for_color(color);
+			const Bitboard occupied = pos.get_all_pieces();
+			Bitboard all_attacks = pawn_attacks(pos.get_pieces(color, PieceType::Pawn), color);
+			for (Bitboard bb = pos.get_pieces(color, PieceType::Knight); bb;) {
+				const Square square = pop_lsb(bb);
+				piece_attacks_from[square] = knight_attacks(square);
+				all_attacks |= piece_attacks_from[square];
+			}
+			for (Bitboard bb = pos.get_pieces(color, PieceType::Bishop); bb;) {
+				const Square square = pop_lsb(bb);
+				piece_attacks_from[square] = bishop_attacks(square, occupied);
+				all_attacks |= piece_attacks_from[square];
+			}
+			for (Bitboard bb = pos.get_pieces(color, PieceType::Rook); bb;) {
+				const Square square = pop_lsb(bb);
+				piece_attacks_from[square] = rook_attacks(square, occupied);
+				all_attacks |= piece_attacks_from[square];
+			}
+			for (Bitboard bb = pos.get_pieces(color, PieceType::Queen); bb;) {
+				const Square square = pop_lsb(bb);
+				piece_attacks_from[square] = queen_attacks(square, occupied);
+				all_attacks |= piece_attacks_from[square];
+			}
+			for (Bitboard bb = pos.get_pieces(color, PieceType::King); bb;) all_attacks |= king_attacks(pop_lsb(bb));
+			attacks[color_index] = all_attacks;
 			attacks_initialized |= initialized_bit;
 		}
 		return attacks[color_index];

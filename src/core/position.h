@@ -39,7 +39,6 @@ public:
 	void undo_null_move(Square en_passant_square);
 	Color get_color_on_square(Square square) const;
 	Bitboard get_attacks_for_color_piece(Color color, PieceType piece_type) const;
-	Bitboard get_attacks_for_color(Color color) const;
 	const Bitboard get_pieces(Color color, PieceType piece_type) const {
 		return pieces(color,piece_type);
 	}
@@ -64,7 +63,7 @@ public:
 	bool has_twofold() const {
 		return repetition_tracker.has_any_twofold();
 	}
-	PieceBoards get_pieces_table() const {
+	const PieceBoards& get_pieces_table() const {
 		return pieces;
 	}
 	
@@ -108,7 +107,8 @@ public:
 	}
 	StateInfo get_state_info() const;
 	bool is_repetition_draw(int repeat = 3) const {
-		return get_position_repeat_count() >= repeat;
+		// The n-th occurrence needs at least 2(n-1) reversible moves, so often no search is needed.
+		return halfmove_clock >= 2 * (repeat - 1) && get_position_repeat_count() >= repeat;
 	}
 	bool is_fifty_move_rule_draw() const {
 		return get_half_moves() >= 100;
@@ -150,6 +150,7 @@ public:
 		};
 	}
 
+	uint64_t hash_after(const Move& move) const;
 
 private:
 	void rebuild_derived_state();

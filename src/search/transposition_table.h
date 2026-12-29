@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <array>
 #include <atomic>
@@ -8,7 +8,9 @@
 
 #include "Move.h"
 #include "search_parameters.h"
-
+#if defined(_MSC_VER)
+#include<intrin.h>
+#endif
 #ifndef DEFAULT_TT_MB
 #define DEFAULT_TT_MB 128
 #endif
@@ -114,6 +116,14 @@ public:
         Move& best_move, int ply, bool is_best_tempered, bool is_any_tempered = false,
         TTMode mode = TTMode::Negamax);
     TTOccupancy occupancy() const;
+    void prefetch(uint64_t hash) const {
+        const TTCluster* cluster = &clusters_[hash & (clusters_.size() - 1)];
+#if defined(_MSC_VER)
+        _mm_prefetch(reinterpret_cast<const char*>(cluster), _MM_HINT_T0);
+#else
+        __builtin_prefetch(cluster);
+#endif
+    }
 
 private:
     std::vector<TTCluster> clusters_;
