@@ -10,6 +10,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 option(USE_NATIVE_ARCH "Optimize for current CPU" ON)
 option(ENABLE_QSEARCH_DIAGNOSTICS "Collect detailed search benchmark diagnostics" OFF)
 option(ENABLE_SPSA_TUNING "Build with the SPSA tuning entry point" OFF)
+set(PGO "OFF" CACHE STRING "Profile-guided optimization with GCC: OFF, GENERATE or USE")
 
 # 2. Conservative default TT size (in MB).
 # GUIs can still select a larger Hash value for long searches.
@@ -200,6 +201,17 @@ else()
         else()
             # Reasonably portable modern x86-64 baseline (GCC/Clang)
             list(APPEND RELEASE_FLAGS -march=x86-64-v3)
+        endif()
+    endif()
+
+    # Profile-guided optimization, driven by the makefile: build with GENERATE, run bench
+    # (writes the .gcda profile next to the object files), then build again with USE.
+    if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+        if(PGO STREQUAL "GENERATE")
+            list(APPEND RELEASE_FLAGS -fprofile-generate -fprofile-update=atomic)
+            target_link_options(Chess-Bot_Engine PRIVATE -fprofile-generate)
+        elseif(PGO STREQUAL "USE")
+            list(APPEND RELEASE_FLAGS -fprofile-use -fprofile-partial-training -Wno-missing-profile)
         endif()
     endif()
 
